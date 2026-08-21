@@ -1,0 +1,33 @@
+name: analyze
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  analyze:
+    name: Analyze and test
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+
+      - run: flutter analyze
+
+      # `flutter test` exits non-zero when no tests exist, which would make this
+      # job permanently red for a reason nobody can fix by writing correct code.
+      - name: Run tests if any exist
+        run: |
+          if [ -n "$(find test -name '*_test.dart' 2>/dev/null)" ]; then
+            flutter test
+          else
+            echo "No test files found - skipping."
+          fi
