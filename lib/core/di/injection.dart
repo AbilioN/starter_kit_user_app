@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../network/network_info.dart';
 import '../network/network_info_impl.dart';
 import '../services/token_service.dart';
+import '../services/tenant_service.dart';
 import '../services/http_service.dart';
 import '../config/api_config.dart';
 import '../../features/auth/data/datasources/auth_local_data_source.dart';
@@ -44,6 +45,13 @@ Future<void> configureDependencies() async {
   getIt.registerLazySingleton<TokenService>(
     () => TokenServiceImpl(getIt<SharedPreferences>()),
   );
+
+  // Which workspace this session belongs to. Registered beside TokenService
+  // because the two are read together on every request — a token without a
+  // tenant reaches no database.
+  getIt.registerLazySingleton<TenantService>(
+    () => TenantServiceImpl(getIt<SharedPreferences>()),
+  );
   
   final baseUrl = ApiConfig.baseUrl;
   print('🔵 Injection - Configurando HttpService com baseUrl: $baseUrl');
@@ -52,6 +60,7 @@ Future<void> configureDependencies() async {
     () => HttpService(
       baseUrl: baseUrl,
       tokenService: getIt<TokenService>(),
+      tenantService: getIt<TenantService>(),
     ),
   );
 
@@ -92,6 +101,7 @@ Future<void> configureDependencies() async {
   // Blocs
   getIt.registerLazySingleton<AuthBloc>(
     () => AuthBloc(
+      tenantService: getIt<TenantService>(),
       loginUseCase: getIt<LoginUseCase>(),
       registerUseCase: getIt<RegisterUseCase>(),
       verifyEmailUseCase: getIt<VerifyEmailUseCase>(),

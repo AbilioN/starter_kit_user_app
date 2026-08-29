@@ -8,25 +8,35 @@ abstract class AuthEvent extends Equatable {
 }
 
 class LoginRequested extends AuthEvent {
+  /// The workspace the person typed. Carried on the event rather than read
+  /// from storage by the bloc, because it has to be *established* before the
+  /// login call goes out — the backend answers `Tenant not found.` before it
+  /// ever looks at credentials.
+  final String tenant;
   final String email;
   final String password;
 
   const LoginRequested({
+    required this.tenant,
     required this.email,
     required this.password,
   });
 
   @override
-  List<Object> get props => [email, password];
+  List<Object> get props => [tenant, email, password];
 }
 
 class RegisterRequested extends AuthEvent {
+  /// Registration creates the account inside one workspace, so it needs the
+  /// same precondition as login.
+  final String tenant;
   final String name;
   final String email;
   final String password;
   final String passwordConfirmation;
 
   const RegisterRequested({
+    required this.tenant,
     required this.name,
     required this.email,
     required this.password,
@@ -34,7 +44,7 @@ class RegisterRequested extends AuthEvent {
   });
 
   @override
-  List<Object> get props => [name, email, password, passwordConfirmation];
+  List<Object> get props => [tenant, name, email, password, passwordConfirmation];
 }
 
 class VerifyEmailRequested extends AuthEvent {

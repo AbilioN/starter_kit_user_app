@@ -4,6 +4,7 @@ import '../config/api_config.dart';
 import '../config/pusher_config.dart';
 import 'http_service.dart';
 import 'token_service.dart';
+import 'tenant_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ChatService {
@@ -49,6 +50,9 @@ class ChatService {
         _httpService = HttpService(
           baseUrl: ApiConfig.baseUrl,
           tokenService: _tokenService!,
+          // Same SharedPreferences, so this reads the workspace the person
+          // chose at login even on this standalone path.
+          tenantService: TenantServiceImpl(prefs),
         );
       }
       

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../bloc/auth_bloc.dart';
 import '../pages/email_verification_page.dart';
+import '../../../../core/services/tenant_service.dart';
+import '../../../../core/di/injection.dart';
 
 class RegisterForm extends StatefulWidget {
   const RegisterForm({super.key});
@@ -12,13 +14,30 @@ class RegisterForm extends StatefulWidget {
 
 class _RegisterFormState extends State<RegisterForm> {
   final _formKey = GlobalKey<FormState>();
+  final _tenantController = TextEditingController();
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmPasswordController = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    _prefillTenant();
+  }
+
+  /// Prefilled from the last workspace used, same as the login form: someone
+  /// arriving here usually came from login having already typed it.
+  Future<void> _prefillTenant() async {
+    final saved = await getIt<TenantService>().getTenant();
+    if (saved != null && mounted) {
+      _tenantController.text = saved;
+    }
+  }
+
+  @override
   void dispose() {
+    _tenantController.dispose();
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
@@ -50,13 +69,37 @@ class _RegisterFormState extends State<RegisterForm> {
           );
         }
       },
-      child: Padding(
+      // Scrollable, and not only because a field was added: with the keyboard
+      // open the viewport loses roughly half its height, so any form this long
+      // overflows. A fixed Column here shows the yellow overflow stripes and,
+      // worse, puts the submit button somewhere a tap cannot reach.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
         child: Form(
           key: _formKey,
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              TextFormField(
+                controller: _tenantController,
+                decoration: const InputDecoration(
+                  labelText: 'Workspace',
+                  hintText: 'ex.: tenant-a',
+                  helperText: 'O espaço de trabalho em que sua conta será criada',
+                  border: OutlineInputBorder(),
+                  prefixIcon: Icon(Icons.apartment_outlined),
+                ),
+                autocorrect: false,
+                textCapitalization: TextCapitalization.none,
+                textInputAction: TextInputAction.next,
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Informe o workspace da sua empresa';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
               TextFormField(
                 controller: _nameController,
                 decoration: const InputDecoration(
@@ -136,6 +179,7 @@ class _RegisterFormState extends State<RegisterForm> {
                               if (_formKey.currentState!.validate()) {
                                 context.read<AuthBloc>().add(
                                       RegisterRequested(
+                                        tenant: _tenantController.text,
                                         name: _nameController.text,
                                         email: _emailController.text,
                                         password: _passwordController.text,

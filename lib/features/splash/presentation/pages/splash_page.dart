@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/services/token_service.dart';
+import '../../../../core/services/tenant_service.dart';
 import '../../../../core/routes/app_router.dart';
 
 class SplashPage extends StatefulWidget {
@@ -25,15 +26,20 @@ class _SplashPageState extends State<SplashPage> {
 
     try {
       final tokenService = getIt<TokenService>();
+      final tenantService = getIt<TenantService>();
+
       final hasToken = await tokenService.hasToken();
-      
+      // A token without a workspace reaches no database: the backend routes by
+      // tenant before it authenticates. Restoring a session needs both, so
+      // half a session is treated as none rather than sending the person into
+      // a home screen where every request 404s.
+      final hasTenant = await tenantService.hasTenant();
+
       if (!mounted) return;
-      
-      if (hasToken) {
-        // Usuário já está logado, vai para home
+
+      if (hasToken && hasTenant) {
         AppRouter.navigateToHome(context);
       } else {
-        // Usuário não está logado, vai para login
         AppRouter.navigateToLogin(context);
       }
     } catch (e) {

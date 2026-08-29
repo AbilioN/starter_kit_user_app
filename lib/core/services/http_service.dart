@@ -1,17 +1,22 @@
 import 'package:dio/dio.dart';
 import 'dart:convert';
 import 'token_service.dart';
+import 'tenant_service.dart';
+import '../config/api_config.dart';
 
 class HttpService {
   final Dio _dio;
   final String baseUrl;
   final TokenService _tokenService;
+  final TenantService _tenantService;
 
   HttpService({
     required this.baseUrl,
     required TokenService tokenService,
+    required TenantService tenantService,
     Map<String, String>? headers,
   }) : _tokenService = tokenService,
+       _tenantService = tenantService,
        _dio = Dio() {
     _dio.options.baseUrl = baseUrl;
     _dio.options.headers = {
@@ -33,6 +38,25 @@ class HttpService {
         options.headers['Content-Type'] = 'application/json';
         options.headers['Accept'] = 'application/json';
         
+        // Which workspace this request is for. Applied here rather than at
+        // construction because it is not known at startup — the person types it
+        // on the login screen — and because it can change without rebuilding
+        // the client.
+        //
+        // The token is scoped to a tenant's database, so a request that carries
+        // one without the other is meaningless. Both are attached in the same
+        // place so neither can be forgotten.
+        final tenant = await _tenantService.getTenant();
+        if (tenant != null) {
+          if (ApiConfig.tenantTravelsInQuery) {
+            options.queryParameters['tenant'] = tenant;
+          } else {
+            // Subdomain mode: the workspace IS the host, so the base URL is
+            // rewritten per request.
+            options.baseUrl = ApiConfig.baseUrlFor(tenant);
+          }
+        }
+
         // Adicionar token de autorização se disponível
         final token = await _tokenService.getToken();
         if (token != null && token.isNotEmpty) {

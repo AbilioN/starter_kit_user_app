@@ -5,6 +5,7 @@ import '../config/api_config.dart';
 import 'http_service.dart';
 import '../di/injection.dart';
 import 'token_service.dart';
+import 'tenant_service.dart';
 
 class PusherService {
   static PusherChannelsFlutter? _pusher;
@@ -39,6 +40,7 @@ class PusherService {
       _httpService = httpService ?? HttpService(
         baseUrl: ApiConfig.baseUrl,
         tokenService: getIt<TokenService>(),
+        tenantService: getIt<TenantService>(),
       );
 
       await _pusher!.init(

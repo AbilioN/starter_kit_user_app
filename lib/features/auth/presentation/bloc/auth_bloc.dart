@@ -7,6 +7,7 @@ import '../../domain/usecases/verify_email_usecase.dart';
 import '../../domain/usecases/forgot_password_usecase.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../../../core/services/pusher_service.dart' as pusher_service;
+import '../../../../core/services/tenant_service.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -18,7 +19,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   final ForgotPasswordUseCase forgotPasswordUseCase;
   final AuthRepository authRepository;
 
+  /// Infrastructure, in the bloc, on purpose: the workspace has to be stored
+  /// before the use case runs, and the use case is domain code that must not
+  /// know how a request finds its tenant.
+  final TenantService tenantService;
+
   AuthBloc({
+    required this.tenantService,
     required this.loginUseCase,
     required this.registerUseCase,
     required this.verifyEmailUseCase,
@@ -46,6 +53,11 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     emit(AuthLoading());
     
     try {
+      // Establish the workspace FIRST. Every request below — including this
+      // login — is routed by it, and without it the backend refuses before it
+      // reads a single credential.
+      await tenantService.saveTenant(event.tenant);
+
       final result = await loginUseCase(LoginParams(
         email: event.email,
         password: event.password,
@@ -96,7 +108,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     print('Password Confirmation: ${event.passwordConfirmation}');
     
     emit(AuthLoading());
-    
+
+    // Same precondition as login: the account is created inside one workspace.
+    await tenantService.saveTenant(event.tenant);
+
     final result = await registerUseCase(RegisterParams(
       name: event.name,
       email: event.email,
