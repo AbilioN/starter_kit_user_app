@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:letsjam/features/auth/domain/usecases/login_usecase.dart';
-import 'package:letsjam/features/auth/domain/entities/user.dart';
-import 'package:letsjam/features/auth/domain/repositories/auth_repository.dart';
+import 'package:starter_kit/features/auth/domain/usecases/login_usecase.dart';
+import 'package:starter_kit/features/auth/domain/entities/user.dart';
+import 'package:starter_kit/features/auth/domain/repositories/auth_repository.dart';
 import 'package:dartz/dartz.dart';
-import 'package:letsjam/core/error/failures.dart';
+import 'package:starter_kit/core/error/failures.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 

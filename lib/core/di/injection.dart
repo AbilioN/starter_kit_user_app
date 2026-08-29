@@ -7,6 +7,7 @@ import '../network/network_info_impl.dart';
 import '../services/token_service.dart';
 import '../services/tenant_service.dart';
 import '../services/http_service.dart';
+import '../services/tenant_theme_service.dart';
 import '../config/api_config.dart';
 import '../../features/auth/data/datasources/auth_local_data_source.dart';
 import '../../features/auth/data/datasources/auth_remote_data_source.dart';
@@ -64,6 +65,13 @@ Future<void> configureDependencies() async {
     ),
   );
 
+  // The workspace's branding. Registered after HttpService because it is one
+  // public GET through it, and loaded lazily — never awaited at startup, since
+  // branding must not be able to delay the first frame.
+  getIt.registerLazySingleton<TenantThemeService>(
+    () => TenantThemeService(getIt<HttpService>()),
+  );
+
   // Data sources
   getIt.registerLazySingleton<AuthRemoteDataSource>(
     () => AuthRemoteDataSourceImpl(
@@ -102,6 +110,7 @@ Future<void> configureDependencies() async {
   getIt.registerLazySingleton<AuthBloc>(
     () => AuthBloc(
       tenantService: getIt<TenantService>(),
+      tenantThemeService: getIt<TenantThemeService>(),
       loginUseCase: getIt<LoginUseCase>(),
       registerUseCase: getIt<RegisterUseCase>(),
       verifyEmailUseCase: getIt<VerifyEmailUseCase>(),

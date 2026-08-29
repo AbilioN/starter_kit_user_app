@@ -1,4 +1,4 @@
-# letsjam
+# Starter Kit — user app
 
 A new Flutter project.
 

@@ -1,4 +1,4 @@
-# Claude Coding Guide (lets_jam_app)
+# Claude Coding Guide (starter_kit_user_app)
 
 This repository is the **Flutter mobile app** for end-users of the starter kit. It is the **user-facing client** — admins use the Nuxt web panel instead. The app follows strict Clean Architecture with BLoC for state management.
 

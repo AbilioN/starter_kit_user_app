@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/services/token_service.dart';
 import '../../../../core/services/tenant_service.dart';
+import '../../../../core/services/tenant_theme_service.dart';
 import '../../../../core/routes/app_router.dart';
 
 class SplashPage extends StatefulWidget {
@@ -57,16 +58,15 @@ class _SplashPageState extends State<SplashPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Logo ou ícone do app
-            const Icon(
-              Icons.music_note,
-              size: 100,
-              color: Colors.white,
-            ),
+            // The workspace's own logo when it has one. It may not have
+            // arrived yet — the splash is often the first frame — so this
+            // degrades to a neutral mark rather than an empty space.
+            _SplashMark(),
             const SizedBox(height: 24),
-            const Text(
-              'Let\'s Jam',
-              style: TextStyle(
+            Text(
+              getIt<TenantThemeService>().theme.value?.name ?? 'Starter Kit',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
@@ -81,4 +81,29 @@ class _SplashPageState extends State<SplashPage> {
       ),
     );
   }
-} 
+}
+
+/// Splash version of the brand mark: drawn on the tenant's primary colour, so
+/// the neutral fallback is white rather than grey.
+class _SplashMark extends StatelessWidget {
+  const _SplashMark();
+
+  @override
+  Widget build(BuildContext context) {
+    final url = getIt<TenantThemeService>().theme.value?.iconUrl('large');
+
+    if (url == null) {
+      return const Icon(Icons.workspaces_outline, size: 100, color: Colors.white);
+    }
+
+    return Image.network(
+      url,
+      width: 100,
+      height: 100,
+      fit: BoxFit.contain,
+      errorBuilder: (_, __, ___) =>
+          const Icon(Icons.workspaces_outline, size: 100, color: Colors.white),
+    );
+  }
+}
+

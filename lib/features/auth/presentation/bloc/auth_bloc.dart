@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/user.dart';
@@ -8,6 +10,7 @@ import '../../domain/usecases/forgot_password_usecase.dart';
 import '../../domain/repositories/auth_repository.dart';
 import '../../../../core/services/pusher_service.dart' as pusher_service;
 import '../../../../core/services/tenant_service.dart';
+import '../../../../core/services/tenant_theme_service.dart';
 
 part 'auth_event.dart';
 part 'auth_state.dart';
@@ -24,8 +27,14 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// know how a request finds its tenant.
   final TenantService tenantService;
 
+  /// Branding follows the workspace. Refreshed the moment the tenant is known
+  /// rather than after login, so the colours are already right on the screen
+  /// the person lands on.
+  final TenantThemeService tenantThemeService;
+
   AuthBloc({
     required this.tenantService,
+    required this.tenantThemeService,
     required this.loginUseCase,
     required this.registerUseCase,
     required this.verifyEmailUseCase,
@@ -57,6 +66,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       // login — is routed by it, and without it the backend refuses before it
       // reads a single credential.
       await tenantService.saveTenant(event.tenant);
+      // Not awaited: a slow or failing branding call must never delay a login.
+      unawaited(tenantThemeService.load(force: true));
 
       final result = await loginUseCase(LoginParams(
         email: event.email,
@@ -111,6 +122,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
     // Same precondition as login: the account is created inside one workspace.
     await tenantService.saveTenant(event.tenant);
+    unawaited(tenantThemeService.load(force: true));
 
     final result = await registerUseCase(RegisterParams(
       name: event.name,

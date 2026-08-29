@@ -1,4 +1,4 @@
-package com.example.letsjam
+package com.example.starter_kit
 
 import io.flutter.embedding.android.FlutterActivity
 

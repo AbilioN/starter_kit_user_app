@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dartz/dartz.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:letsjam/core/error/failures.dart';
-import 'package:letsjam/features/chat/domain/repositories/chats_repository.dart';
-import 'package:letsjam/features/chat/domain/usecases/get_chat_messages_usecase.dart';
-import 'package:letsjam/features/chat/data/models/message_model.dart';
+import 'package:starter_kit/core/error/failures.dart';
+import 'package:starter_kit/features/chat/domain/repositories/chats_repository.dart';
+import 'package:starter_kit/features/chat/domain/usecases/get_chat_messages_usecase.dart';
+import 'package:starter_kit/features/chat/data/models/message_model.dart';
 
 class MockChatsRepository extends Mock implements ChatsRepository {}
 

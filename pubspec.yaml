@@ -1,5 +1,5 @@
-name: letsjam
-description: "A new Flutter project."
+name: starter_kit
+description: "Starter Kit — the end-user mobile client."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev

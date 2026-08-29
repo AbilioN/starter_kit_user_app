@@ -3,11 +3,11 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:letsjam/core/services/chat_service.dart';
-import 'package:letsjam/core/services/token_service.dart';
-import 'package:letsjam/core/di/injection.dart';
-import 'package:letsjam/features/chat/presentation/bloc/chat_bloc.dart';
-import 'package:letsjam/features/chat/presentation/pages/chat_page.dart';
+import 'package:starter_kit/core/services/chat_service.dart';
+import 'package:starter_kit/core/services/token_service.dart';
+import 'package:starter_kit/core/di/injection.dart';
+import 'package:starter_kit/features/chat/presentation/bloc/chat_bloc.dart';
+import 'package:starter_kit/features/chat/presentation/pages/chat_page.dart';
 
 /// Exemplo de uso do sistema de chat atualizado
 /// 

@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/di/injection.dart';
+import '../../../../core/services/tenant_theme_service.dart';
 import '../../../../core/routes/app_router.dart';
 import '../../../../core/services/token_service.dart';
 import '../../../../core/di/injection.dart';
@@ -10,7 +13,9 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Let\'s Jam'),
+        // The workspace's own name, like the web panel puts it in the document
+        // title. Falls back to the product name for a tenant with no branding.
+        title: Text(getIt<TenantThemeService>().theme.value?.name ?? 'Starter Kit'),
         backgroundColor: Theme.of(context).primaryColor,
         foregroundColor: Colors.white,
         actions: [
@@ -30,22 +35,19 @@ class HomePage extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.music_note,
-              size: 80,
-              color: Colors.grey,
-            ),
+            _BrandMark(size: 80),
             const SizedBox(height: 16),
-            const Text(
-              'Bem-vindo ao Let\'s Jam!',
-              style: TextStyle(
+            Text(
+              'Bem-vindo${_workspaceName() == null ? '' : ' à ' + _workspaceName()!}!',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
                 fontSize: 24,
                 fontWeight: FontWeight.bold,
               ),
             ),
             const SizedBox(height: 8),
             const Text(
-              'Sua aplicação de música está funcionando!',
+              'Escolha por onde começar.',
               style: TextStyle(
                 fontSize: 16,
                 color: Colors.grey,
@@ -180,4 +182,40 @@ class HomePage extends StatelessWidget {
       }
     }
   }
-} 
+}
+
+/// The workspace's name, or null when this tenant has no branding yet.
+String? _workspaceName() {
+  final name = getIt<TenantThemeService>().theme.value?.name;
+  return (name == null || name.isEmpty) ? null : name;
+}
+
+/// The workspace's icon, falling back to its wide logo and then to a neutral
+/// mark. Branding is a progressive enhancement: a tenant that has uploaded
+/// nothing still gets a complete screen.
+class _BrandMark extends StatelessWidget {
+  final double size;
+
+  const _BrandMark({required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    final url = getIt<TenantThemeService>().theme.value?.iconUrl('large');
+
+    if (url == null) {
+      return Icon(Icons.workspaces_outline, size: size, color: Colors.grey);
+    }
+
+    return Image.network(
+      url,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
+      // A logo that fails to load must never leave a broken-image glyph on the
+      // home screen of a branded product.
+      errorBuilder: (_, __, ___) =>
+          Icon(Icons.workspaces_outline, size: size, color: Colors.grey),
+    );
+  }
+}
+
