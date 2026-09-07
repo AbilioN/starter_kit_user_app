@@ -205,3 +205,18 @@ flutter test                                                       # unit + widg
 - No admin functionality — that belongs to the Nuxt web panel.
 - No direct DB access — everything goes through the backend API.
 - No mutations to audit logs — the app never calls audit write endpoints.
+
+---
+
+## Branch policy — `crm` is the working stable (since 2026-09-06)
+
+All development happens on the **`crm`** branch. `main` and `dev` are frozen:
+they are touched **only on a specific instruction**, and what reaches them is
+picked commit by commit rather than merged wholesale.
+
+The kit is being forked into a CRM product, so not everything built now is
+meant to ship to the branches a fresh clone or a deploy would take. Treat `crm`
+as what `dev` used to be.
+
+Commit to `crm` unless told otherwise, and never merge `crm` into `main` or
+`dev` on your own initiative.
