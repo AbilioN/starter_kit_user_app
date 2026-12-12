@@ -194,7 +194,8 @@ class AppRouter {
     BuildContext context, {
     required String tenant,
     required PortalEvent event,
+    required String businessName,
     String? primaryColor,
   }) =>
-      _push(context, EventPage(tenant: tenant, event: event, primaryColor: primaryColor));
+      _push(context, EventPage(tenant: tenant, event: event, businessName: businessName, primaryColor: primaryColor));
 }

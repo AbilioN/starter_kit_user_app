@@ -3,23 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_kit/features/portal/data/models/portal_models.dart';
 import 'package:starter_kit/features/portal/domain/entities/portal_entities.dart';
-import 'package:starter_kit/features/portal/domain/usecases/portal_usecases.dart';
 import 'package:starter_kit/features/portal/presentation/bloc/event_bloc.dart';
 import 'package:starter_kit/features/portal/presentation/widgets/guests_tab.dart';
 
 import '../../helpers/app.dart';
 import '../../helpers/fake_repositories.dart';
+import '../../helpers/portal_blocs.dart';
 import '../../helpers/portal_fixtures.dart';
-
-EventBloc eventBloc(FakePortalRepository repository) => EventBloc(
-      ref: const EventRef('acme', 'ev1'),
-      getEvent: GetEventUseCase(repository),
-      addGuests: AddGuestsUseCase(repository),
-      updateGuest: UpdateGuestUseCase(repository),
-      deleteGuest: DeleteGuestUseCase(repository),
-      setSeat: SetSeatUseCase(repository),
-      savePlan: SavePlanUseCase(repository),
-    );
 
 void main() {
   late FakePortalRepository repository;

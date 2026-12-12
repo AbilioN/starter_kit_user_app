@@ -19,7 +19,7 @@ import 'package:starter_kit/features/portal/domain/entities/portal_entities.dart
 import '../../helpers/app.dart';
 import '../../helpers/fake_repositories.dart';
 import '../../helpers/portal_fixtures.dart';
-import 'guests_tab_test.dart' show eventBloc;
+import '../../helpers/portal_blocs.dart';
 
 /// Answers the first plan save with `unseat_required`, then accepts.
 class UnseatingRepository extends FakePortalRepository {
@@ -50,9 +50,11 @@ void main() {
   Widget page() => testApp(MultiBlocProvider(
         providers: [
           BlocProvider(create: (_) => eventBloc(repository)..add(const EventLoadRequested())),
-          BlocProvider(create: (_) => PlanEditCubit(getElementTypes: GetElementTypesUseCase(repository), tenant: 'acme')),
+          BlocProvider(
+              create: (_) => PlanEditCubit(getElementTypes: GetElementTypesUseCase(repository), tenant: 'acme')),
+          BlocProvider(create: (_) => menuCubit(repository)),
         ],
-        child: EventView(event: EventDetailModel.fromJson(eventDetailJson())),
+        child: EventView(event: EventDetailModel.fromJson(eventDetailJson()), businessName: 'Acme Events'),
       ));
 
   /// Where a document point is on screen, inside the given plan view.

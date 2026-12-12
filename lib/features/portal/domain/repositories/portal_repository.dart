@@ -3,6 +3,7 @@ import 'package:dartz/dartz.dart';
 import '../../../../core/error/failures.dart';
 import '../../../floor_plan/domain/entities/element_type.dart';
 import '../../../floor_plan/domain/entities/plan_document.dart';
+import '../entities/menu_entities.dart';
 import '../entities/portal_entities.dart';
 
 /// The CRM's portal API for one business (root docs/29 §5.7), reached with a
@@ -46,6 +47,32 @@ abstract class PortalRepository {
     int? structureVersion,
     bool unseatConfirmed = false,
   });
+
+  /// The event's menu (root docs/30 §4.6). Every menu call fails with an
+  /// `ApiFailure` coded `module_off` (403) when the business has the menu
+  /// off for this event.
+  Future<Either<Failure, EventMenu>> eventMenu(String tenant, String eventId);
+
+  /// Saves the draft. 409 `menu_locked`, `version_conflict`, `released`;
+  /// 422 with `errors` keyed `options.<group_id>`.
+  Future<Either<Failure, EventMenu>> saveEventMenu(
+    String tenant,
+    String eventId, {
+    required int baseVersion,
+    required MenuSelection selection,
+  });
+
+  /// Sends the saved selection to the business. 422 `menu_incomplete`.
+  Future<Either<Failure, EventMenu>> submitEventMenu(String tenant, String eventId, {required int baseVersion});
+
+  /// A guest's dish per per-guest group; a null option goes back to the
+  /// suggestion. 409 `menu_locked`.
+  Future<Either<Failure, EventMenu>> setGuestDishes(
+    String tenant,
+    String eventId,
+    String guestId,
+    Map<String, String?> dishes,
+  );
 
   /// Forgets the portal tokens held for every business (on sign-out).
   void forgetTokens();

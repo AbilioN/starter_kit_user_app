@@ -1,7 +1,8 @@
 // The whole client journey against the live stack, through the app's own
 // data layer: a platform account (verified with the code from Mailpit), an
 // inquiry, the business making the person a client, then the portal —
-// guests, seating, and rearranging an adaptable hall with every 409.
+// guests, seating, rearranging an adaptable hall with every 409, and the
+// menu (root docs/30): choose, save, send, a guest's dish, approval.
 //
 // Skipped unless E2E_LIVE is set. It writes ONLY to the CRM's `e2e` tenant
 // (rebuilt by `php artisan e2e:reset-tenant`) and registers one new platform
@@ -36,6 +37,7 @@ import 'package:starter_kit/features/portal/data/datasources/portal_remote_data_
 import 'package:starter_kit/features/portal/data/portal/portal_client.dart';
 import 'package:starter_kit/features/portal/data/portal/portal_token_provider.dart';
 import 'package:starter_kit/features/portal/data/repositories/portal_repository_impl.dart';
+import 'package:starter_kit/features/portal/domain/entities/menu_entities.dart';
 import 'package:starter_kit/features/portal/domain/entities/plan_save_failures.dart';
 import 'package:starter_kit/features/portal/domain/entities/portal_entities.dart';
 
@@ -277,6 +279,160 @@ void main() {
         baseVersion: current.version, document: withoutTable, structureVersion: detail.structure?.version, unseatConfirmed: true));
     expect(detail.guestById(ana.id)!.seatId, isNull);
     expect(detail.seats['rowB.s3']?.taken, isTrue);
+
+    // The menu (docs/30). Off until the business switches it on.
+    expect(detail.tabs.map((t) => t.type), isNot(contains(PortalModuleTypes.menu)));
+    final off = left(await portal.eventMenu(tenant, eventId)) as ApiFailure;
+    expect(off.status, 403);
+    expect(off.code, 'module_off');
+
+    // The business writes a menu, switches the module on for this event and
+    // offers it only that menu (other runs leave theirs in the tenant). The
+    // default deadline (30 days before) is about now for an event 30 days
+    // out, so it is set to the event's day.
+    final written = (await crm.call('POST', '/menus', {
+      'name': 'Classic $run',
+      'description': 'Written by the app\'s live test.',
+      'price_per_person': 85,
+      'for_children': false,
+      'is_active': true,
+      'groups': [
+        {
+          'name': 'Starters',
+          'min_choices': 1,
+          'max_choices': 2,
+          'per_guest': false,
+          'options': [
+            {
+              'name': 'Soup',
+              'description': null,
+              'tags': ['vegan'],
+              'allergens': ['celery'],
+              'extra_price': null
+            },
+            {
+              'name': 'Salad',
+              'description': null,
+              'tags': ['vegetarian'],
+              'allergens': ['mustard'],
+              'extra_price': null
+            },
+          ],
+        },
+        {
+          'name': 'Main course',
+          'min_choices': 1,
+          'max_choices': 2,
+          'per_guest': true,
+          'options': [
+            {
+              'name': 'Veal',
+              'description': null,
+              'tags': [],
+              'allergens': ['milk'],
+              'extra_price': null
+            },
+            {
+              'name': 'Risotto',
+              'description': null,
+              'tags': ['vegetarian'],
+              'allergens': ['milk'],
+              'extra_price': 5
+            },
+          ],
+        },
+      ],
+    }))['data'];
+    final menuId = '${written['id']}';
+    await crm.call('PATCH', '/events/$eventId/portal-modules', {'menu': true});
+    await crm.call('PATCH', '/events/$eventId/menu/settings', {
+      'offered_menu_ids': [menuId],
+      'closes_at': '${date}T00:00:00',
+    });
+    detail = right(await portal.event(tenant, eventId));
+    expect(detail.tabs.map((t) => t.type), contains(PortalModuleTypes.menu));
+    expect(detail.module(PortalModuleTypes.menu)!.editable, isTrue);
+    expect(detail.module(PortalModuleTypes.menu)!.state, MenuStates.draft);
+
+    var menu = right(await portal.eventMenu(tenant, eventId));
+    expect(menu.state, MenuStates.draft);
+    expect(menu.editable, isTrue);
+    expect(menu.menus.map((m) => m.id), [menuId]);
+    final classic = menu.menuById(menuId)!;
+    expect(classic.pricePerPerson, '85.00');
+    final starters = classic.groups.firstWhere((g) => g.name == 'Starters');
+    final mains = classic.groups.firstWhere((g) => g.name == 'Main course');
+    String option(MenuGroup group, String name) => group.options.firstWhere((o) => o.name == name).id;
+    final soup = option(starters, 'Soup');
+    final veal = option(mains, 'Veal');
+    final risotto = option(mains, 'Risotto');
+    expect(mains.optionById(veal)!.allergens, ['milk']);
+
+    // A draft may be incomplete; it cannot be sent so.
+    menu = right(await portal.saveEventMenu(tenant, eventId,
+        baseVersion: menu.version,
+        selection: MenuSelection(menuId: menuId, options: {
+          starters.id: [soup],
+        })));
+    final incomplete = left(await portal.submitEventMenu(tenant, eventId, baseVersion: menu.version)) as ApiFailure;
+    expect(incomplete.status, 422);
+    expect(incomplete.code, 'menu_incomplete');
+    expect(incomplete.fieldErrors.keys, contains('options.${mains.id}'));
+
+    // Two mains: each guest gets one of them. A stale version is a conflict.
+    final before = menu.version;
+    final complete = MenuSelection(menuId: menuId, options: {
+      starters.id: [soup],
+      mains.id: [veal, risotto],
+    });
+    menu = right(await portal.saveEventMenu(tenant, eventId, baseVersion: before, selection: complete));
+    expect(menu.version, greaterThan(before));
+    expect(menu.selection.sameAs(complete), isTrue);
+    final staleMenu =
+        left(await portal.saveEventMenu(tenant, eventId, baseVersion: before, selection: complete)) as ApiFailure;
+    expect(staleMenu.status, 409);
+    expect(staleMenu.code, 'version_conflict');
+
+    // Each guest's dish is suggested from their needs.
+    detail = right(await portal.addGuests(tenant, eventId, [
+      GuestDraft(name: 'Dora $run', tags: const [GuestTags.vegetarian], rsvp: GuestRsvp.yes),
+    ]));
+    final dora = detail.guests.firstWhere((g) => g.name == 'Dora $run');
+    menu = right(await portal.eventMenu(tenant, eventId));
+    expect(menu.dishGroups(menuId).map((g) => g.id), [mains.id]);
+    expect(menu.guestById(dora.id)!.dishes[mains.id], GuestDish(optionId: risotto, suggested: true));
+    expect(menu.guestById(ana.id)!.dishes[mains.id], GuestDish(optionId: veal, suggested: true));
+
+    // The client corrects one; a dish that is not a per-guest choice is refused.
+    menu = right(await portal.setGuestDishes(tenant, eventId, ana.id, {mains.id: risotto}));
+    expect(menu.guestById(ana.id)!.dishes[mains.id], GuestDish(optionId: risotto, suggested: false));
+    final notPerGuest = left(await portal.setGuestDishes(tenant, eventId, ana.id, {starters.id: soup})) as ApiFailure;
+    expect(notPerGuest.status, 422);
+
+    // Totals: Ana, Bruno and Dora eat; two risottos carry the supplement.
+    expect(menu.summary.adults, 3);
+    expect(menu.summary.children, 0);
+    expect(double.parse(menu.summary.estimatedTotal!), 3 * 85 + 2 * 5);
+    expect(menu.summary.plates.firstWhere((p) => p.optionId == risotto).count, 2);
+
+    // Sent, then approved by the business: locked for the client.
+    menu = right(await portal.submitEventMenu(tenant, eventId, baseVersion: menu.version));
+    expect(menu.state, MenuStates.submitted);
+    final staff = (await crm.call('GET', '/events/$eventId/menu'))['data'];
+    await crm.call('POST', '/events/$eventId/menu/approve', {'base_version': staff['version']});
+    menu = right(await portal.eventMenu(tenant, eventId));
+    expect(menu.state, MenuStates.approved);
+    expect(menu.locked, isTrue);
+    expect(menu.editable, isFalse);
+    final locked =
+        left(await portal.saveEventMenu(tenant, eventId, baseVersion: menu.version, selection: complete)) as ApiFailure;
+    expect(locked.status, 409);
+    expect(locked.code, 'menu_locked');
+    final lockedDish = left(await portal.setGuestDishes(tenant, eventId, ana.id, {mains.id: null})) as ApiFailure;
+    expect(lockedDish.code, 'menu_locked');
+    detail = right(await portal.event(tenant, eventId));
+    expect(detail.module(PortalModuleTypes.menu)!.editable, isFalse);
+
 
     // With no cached portal token, the next call mints a new one.
     tokens.clear();

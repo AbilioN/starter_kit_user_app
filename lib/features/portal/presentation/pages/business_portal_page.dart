@@ -65,6 +65,8 @@ class BusinessPortalView extends StatelessWidget {
   Widget _body(BuildContext context, BusinessHomeState state) {
     final l10n = context.l10n;
     final home = state.home;
+    final me = home?.me;
+    final businessName = (me?.business.name.isNotEmpty ?? false) ? me!.business.name : link.business.name;
     if (home == null) {
       if (state.loading) return const Center(child: CircularProgressIndicator());
       return ListView(
@@ -100,7 +102,13 @@ class BusinessPortalView extends StatelessWidget {
           child: EventCard(
             event: event,
             onTap: () async {
-              await AppRouter.openEvent(context, tenant: link.tenant, event: event, primaryColor: link.business.primaryColor);
+              await AppRouter.openEvent(
+                context,
+                tenant: link.tenant,
+                event: event,
+                businessName: businessName,
+                primaryColor: me?.business.primaryColor ?? link.business.primaryColor,
+              );
               if (context.mounted) context.read<BusinessHomeCubit>().load();
             },
           ),

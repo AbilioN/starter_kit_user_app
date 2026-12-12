@@ -4,6 +4,7 @@ import '../../../../core/error/api_guard.dart';
 import '../../../../core/error/failures.dart';
 import '../../../floor_plan/domain/entities/element_type.dart';
 import '../../../floor_plan/domain/entities/plan_document.dart';
+import '../../domain/entities/menu_entities.dart';
 import '../../domain/entities/plan_save_failures.dart';
 import '../../domain/entities/portal_entities.dart';
 import '../../domain/repositories/portal_repository.dart';
@@ -92,6 +93,32 @@ class PortalRepositoryImpl implements PortalRepository {
         return failure;
     }
   }
+
+  @override
+  Future<Either<Failure, EventMenu>> eventMenu(String tenant, String eventId) =>
+      guardApi(() => _remote.eventMenu(tenant, eventId));
+
+  @override
+  Future<Either<Failure, EventMenu>> saveEventMenu(
+    String tenant,
+    String eventId, {
+    required int baseVersion,
+    required MenuSelection selection,
+  }) =>
+      guardApi(() => _remote.saveEventMenu(tenant, eventId, baseVersion, selection));
+
+  @override
+  Future<Either<Failure, EventMenu>> submitEventMenu(String tenant, String eventId, {required int baseVersion}) =>
+      guardApi(() => _remote.submitEventMenu(tenant, eventId, baseVersion));
+
+  @override
+  Future<Either<Failure, EventMenu>> setGuestDishes(
+    String tenant,
+    String eventId,
+    String guestId,
+    Map<String, String?> dishes,
+  ) =>
+      guardApi(() => _remote.setGuestDishes(tenant, eventId, guestId, dishes));
 
   @override
   void forgetTokens() => _tokens.clear();

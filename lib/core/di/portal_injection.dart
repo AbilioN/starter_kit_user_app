@@ -26,9 +26,11 @@ import '../../features/portal/data/portal/portal_client.dart';
 import '../../features/portal/data/portal/portal_token_provider.dart';
 import '../../features/portal/data/repositories/portal_repository_impl.dart';
 import '../../features/portal/domain/repositories/portal_repository.dart';
+import '../../features/portal/domain/usecases/menu_usecases.dart';
 import '../../features/portal/domain/usecases/portal_usecases.dart';
 import '../../features/portal/presentation/bloc/business_home_cubit.dart';
 import '../../features/portal/presentation/bloc/event_bloc.dart';
+import '../../features/portal/presentation/bloc/menu_cubit.dart';
 import '../../features/portal/presentation/bloc/plan_edit_cubit.dart';
 import '../config/platform_config.dart';
 import '../locale/locale_controller.dart';
@@ -121,7 +123,11 @@ void configurePortalDependencies(GetIt getIt) {
     ..registerLazySingleton(() => DeleteGuestUseCase(getIt()))
     ..registerLazySingleton(() => SetSeatUseCase(getIt()))
     ..registerLazySingleton(() => GetElementTypesUseCase(getIt()))
-    ..registerLazySingleton(() => SavePlanUseCase(getIt()));
+    ..registerLazySingleton(() => SavePlanUseCase(getIt()))
+    ..registerLazySingleton(() => GetEventMenuUseCase(getIt()))
+    ..registerLazySingleton(() => SaveEventMenuUseCase(getIt()))
+    ..registerLazySingleton(() => SubmitEventMenuUseCase(getIt()))
+    ..registerLazySingleton(() => SetGuestDishUseCase(getIt()));
 
   // Blocs. The session is one for the whole app; every screen's own state
   // is a factory, so it starts fresh each time the screen opens.
@@ -155,6 +161,13 @@ void configurePortalDependencies(GetIt getIt) {
         deleteGuest: getIt(),
         setSeat: getIt(),
         savePlan: getIt(),
+      ));
+  getIt.registerFactoryParam<MenuCubit, EventRef, void>((ref, _) => MenuCubit(
+        ref: ref,
+        getMenu: getIt(),
+        saveMenu: getIt(),
+        submitMenu: getIt(),
+        setDish: getIt(),
       ));
   getIt.registerFactoryParam<PlanEditCubit, String, void>(
     (tenant, _) => PlanEditCubit(getElementTypes: getIt(), tenant: tenant),

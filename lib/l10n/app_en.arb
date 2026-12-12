@@ -394,5 +394,228 @@
         "type": "String"
       }
     }
-  }
+  },
+  "eventTabMenu": "Menu",
+  "menuStateDraft": "Draft",
+  "menuStateSubmitted": "Sent",
+  "menuStateApproved": "Approved",
+  "menuChangeUntil": "You can change it until {date}.",
+  "@menuChangeUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "menuClosedOn": "Closed on {date}.",
+  "@menuClosedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "menuIntro": "Choose a menu and its dishes. Save as you go, and send it to {business} when it is ready.",
+  "@menuIntro": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "menuWaiting": "Sent to {business}, waiting for approval. If you change it, you will need to send it again.",
+  "@menuWaiting": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "menuApproved": "This menu was approved by {business}. To change it, contact them.",
+  "@menuApproved": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "menuDeadlinePassed": "The deadline has passed. To change the menu, contact {business}.",
+  "@menuDeadlinePassed": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "menuReadOnly": "This event was released: its menu can be read, not changed.",
+  "menuNoneOffered": "No menu has been offered for this event yet.",
+  "menuChooseTitle": "Choose your menu",
+  "menuChildrenTitle": "Children's menu",
+  "menuChildrenHint": "Guests tagged as children eat the children's menu when you choose one.",
+  "menuNoChildMenu": "No children's menu",
+  "menuNoChildMenuHint": "Children eat the adult menu.",
+  "menuPricePerPerson": "{price} per person",
+  "@menuPricePerPerson": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "menuChosen": "Chosen",
+  "menuChooseExactly": "Choose {count}",
+  "@menuChooseExactly": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuChooseUpTo": "Choose up to {max}",
+  "@menuChooseUpTo": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "menuChooseRange": "Choose {min} to {max}",
+  "@menuChooseRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "menuPerGuestHint": "Each guest gets one of the dishes you pick. We suggest one from their needs, and you can change it in the Guests tab.",
+  "menuServedToAll": "Everything you pick is served to everyone.",
+  "menuExtraPrice": "+{price} per person",
+  "@menuExtraPrice": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "menuContains": "Contains: {allergens}",
+  "@menuContains": {
+    "placeholders": {
+      "allergens": {
+        "type": "String"
+      }
+    }
+  },
+  "menuGroupTooFew": "Choose at least {min}.",
+  "@menuGroupTooFew": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "menuGroupTooMany": "Choose at most {max}.",
+  "@menuGroupTooMany": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "menuGroupInvalid": "Something chosen here is no longer offered. Check this course.",
+  "menuMissing": "Choose a menu first.",
+  "menuChildInvalid": "That children's menu is no longer offered. Choose another.",
+  "menuSaveDraft": "Save draft",
+  "menuSendTo": "Send to {business}",
+  "@menuSendTo": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "menuUnsaved": "Unsaved changes",
+  "menuDiscard": "Discard",
+  "menuSaved": "Menu saved as a draft.",
+  "menuSubmitted": "Menu sent to {business}.",
+  "@menuSubmitted": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "menuIncomplete": "The menu is not complete yet: see what is marked in red.",
+  "menuConflictTitle": "The menu changed",
+  "menuConflictBody": "Someone saved this menu while you were changing it. It was reloaded: check it and make your changes again.",
+  "menuTotalsTitle": "Totals",
+  "menuAdultsCount": "{count, plural, =1{1 adult} other{{count} adults}}",
+  "@menuAdultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuChildrenCount": "{count, plural, =1{1 child} other{{count} children}}",
+  "@menuChildrenCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "menuTotalsWho": "Counted: guests attending or yet to reply.",
+  "menuPlates": "Plates per dish",
+  "menuEstimatedTotal": "Estimated total",
+  "menuEstimateNote": "An estimate only: not a quote or an invoice.",
+  "menuTotalsAfterSave": "The totals update when you save.",
+  "menuDishSaved": "Dish saved.",
+  "tagGlutenFree": "Gluten-free",
+  "tagLactoseFree": "Lactose-free",
+  "allergenGluten": "Gluten",
+  "allergenCrustaceans": "Crustaceans",
+  "allergenEggs": "Eggs",
+  "allergenFish": "Fish",
+  "allergenPeanuts": "Peanuts",
+  "allergenSoy": "Soy",
+  "allergenMilk": "Milk",
+  "allergenNuts": "Nuts",
+  "allergenCelery": "Celery",
+  "allergenMustard": "Mustard",
+  "allergenSesame": "Sesame",
+  "allergenSulphites": "Sulphites",
+  "allergenLupin": "Lupin",
+  "allergenMolluscs": "Molluscs",
+  "dishSuggested": "suggested",
+  "dishLine": "{course}: {dish}",
+  "@dishLine": {
+    "placeholders": {
+      "course": {
+        "type": "String"
+      },
+      "dish": {
+        "type": "String"
+      }
+    }
+  },
+  "dishChooseTitle": "{name}'s dish",
+  "@dishChooseTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dishUseSuggestion": "Use the suggestion",
+  "dishUseSuggestionHint": "Chosen from the guest's needs.",
+  "errorMenuLocked": "The menu can no longer be changed: it was approved, or its deadline passed.",
+  "errorModuleOff": "This is no longer available for this event.",
+  "errorMenuIncomplete": "The menu is not complete yet.",
+  "errorVersionConflict": "Someone changed this in the meantime. It was reloaded.",
+  "eventNothingHere": "There is nothing to see on this event yet.",
+  "menuRetired": "No longer offered",
+  "menuChosenRetired": "The menu chosen is no longer offered. Choose another."
 }

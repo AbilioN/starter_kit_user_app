@@ -2,7 +2,9 @@ import '../../../../core/utils/json_read.dart';
 import '../../../floor_plan/data/models/plan_document_model.dart';
 import '../../../floor_plan/domain/entities/element_type.dart';
 import '../../../floor_plan/domain/entities/plan_document.dart';
+import '../../domain/entities/menu_entities.dart';
 import '../../domain/entities/portal_entities.dart';
+import '../models/menu_models.dart';
 import '../models/portal_models.dart';
 import '../portal/portal_client.dart';
 
@@ -71,6 +73,20 @@ class PortalRemoteDataSource {
     });
     return _detailOrReload(tenant, eventId, body);
   }
+
+  Future<EventMenu> eventMenu(String tenant, String eventId) async =>
+      EventMenuModel.fromJson(await _client.get(tenant, '/events/${_seg(eventId)}/menu'));
+
+  Future<EventMenu> saveEventMenu(String tenant, String eventId, int baseVersion, MenuSelection selection) async =>
+      EventMenuModel.fromJson(
+          await _client.put(tenant, '/events/${_seg(eventId)}/menu', EventMenuModel.saveBody(baseVersion, selection)));
+
+  Future<EventMenu> submitEventMenu(String tenant, String eventId, int baseVersion) async => EventMenuModel.fromJson(
+      await _client.post(tenant, '/events/${_seg(eventId)}/menu/submit', {'base_version': baseVersion}));
+
+  Future<EventMenu> setGuestDishes(String tenant, String eventId, String guestId, Map<String, String?> dishes) async =>
+      EventMenuModel.fromJson(
+          await _client.put(tenant, '/events/${_seg(eventId)}/guests/${_seg(guestId)}/dishes', dishes));
 
   Future<EventDetail> _detailOrReload(String tenant, String eventId, dynamic body) async {
     if (EventDetailModel.looksLikeDetail(body)) return EventDetailModel.fromJson(body);

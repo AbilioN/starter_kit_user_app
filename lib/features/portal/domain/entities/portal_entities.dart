@@ -1,6 +1,9 @@
 import 'package:equatable/equatable.dart';
 
 import '../../../floor_plan/domain/entities/plan_document.dart';
+import 'portal_modules.dart';
+
+export 'portal_modules.dart';
 
 /// What the CRM's portal API describes (root docs/29 §5.7). Everything is
 /// self-scoped: a client only ever sees their own events.
@@ -210,6 +213,11 @@ class EventDetail extends PortalEvent {
   final Map<String, SeatOccupant> seats;
   final List<Guest> guests;
 
+  /// The modules that are on, in the server's order (root docs/30 §3.3);
+  /// null when the server is older than modules. Read [tabs] rather than
+  /// this.
+  final List<PortalModule>? modules;
+
   const EventDetail({
     required super.id,
     super.title,
@@ -226,7 +234,37 @@ class EventDetail extends PortalEvent {
     this.plan,
     this.seats = const {},
     this.guests = const [],
+    this.modules,
   });
+
+  /// One tab per module this app knows, in the server's order. An older
+  /// server sends no `modules`: then the three tabs `docs/29` built, each
+  /// editable as `can` says.
+  List<PortalModule> get tabs {
+    final list = modules;
+    if (list == null) {
+      return [
+        PortalModule(type: PortalModuleTypes.plan, editable: can.rearrange),
+        PortalModule(type: PortalModuleTypes.guests, editable: can.guests),
+        PortalModule(type: PortalModuleTypes.seating, editable: can.seat),
+      ];
+    }
+    return [
+      for (final module in list)
+        if (PortalModuleTypes.known.contains(module.type)) module,
+    ];
+  }
+
+  PortalModule? module(String type) {
+    for (final module in tabs) {
+      if (module.type == type) return module;
+    }
+    return null;
+  }
+
+  /// Whether the client may change what [type] shows: the module is on and
+  /// editable.
+  bool canEdit(String type) => module(type)?.editable ?? false;
 
   Guest? guestById(String? id) {
     if (id == null) return null;
@@ -237,7 +275,7 @@ class EventDetail extends PortalEvent {
   }
 
   @override
-  List<Object?> get props => [...super.props, can, structure?.version, plan?.version, seats, guests];
+  List<Object?> get props => [...super.props, can, structure?.version, plan?.version, seats, guests, modules];
 }
 
 /// A save refused because guests would lose their seats: who, and where.

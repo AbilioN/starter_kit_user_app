@@ -780,4 +780,301 @@ class AppLocalizationsEs extends AppLocalizations {
   String homeSignOutError(String error) {
     return 'No se pudo cerrar la sesión: $error';
   }
+
+  @override
+  String get eventTabMenu => 'Menú';
+
+  @override
+  String get menuStateDraft => 'Borrador';
+
+  @override
+  String get menuStateSubmitted => 'Enviado';
+
+  @override
+  String get menuStateApproved => 'Aprobado';
+
+  @override
+  String menuChangeUntil(String date) {
+    return 'Puede cambiarlo hasta el $date.';
+  }
+
+  @override
+  String menuClosedOn(String date) {
+    return 'Se cerró el $date.';
+  }
+
+  @override
+  String menuIntro(String business) {
+    return 'Elija un menú y sus platos. Guarde sobre la marcha y envíelo a $business cuando esté listo.';
+  }
+
+  @override
+  String menuWaiting(String business) {
+    return 'Enviado a $business, pendiente de aprobación. Si lo cambia, tendrá que enviarlo de nuevo.';
+  }
+
+  @override
+  String menuApproved(String business) {
+    return 'Este menú fue aprobado por $business. Para cambiarlo, contacte con la empresa.';
+  }
+
+  @override
+  String menuDeadlinePassed(String business) {
+    return 'El plazo ha terminado. Para cambiar el menú, contacte con $business.';
+  }
+
+  @override
+  String get menuReadOnly =>
+      'Este evento fue liberado: su menú se puede consultar, no cambiar.';
+
+  @override
+  String get menuNoneOffered =>
+      'Todavía no se ha ofrecido ningún menú para este evento.';
+
+  @override
+  String get menuChooseTitle => 'Elija su menú';
+
+  @override
+  String get menuChildrenTitle => 'Menú infantil';
+
+  @override
+  String get menuChildrenHint =>
+      'Los invitados marcados como niños comen el menú infantil si elige uno.';
+
+  @override
+  String get menuNoChildMenu => 'Sin menú infantil';
+
+  @override
+  String get menuNoChildMenuHint => 'Los niños comen el menú de adultos.';
+
+  @override
+  String menuPricePerPerson(String price) {
+    return '$price por persona';
+  }
+
+  @override
+  String get menuChosen => 'Elegido';
+
+  @override
+  String menuChooseExactly(int count) {
+    return 'Elija $count';
+  }
+
+  @override
+  String menuChooseUpTo(int max) {
+    return 'Elija hasta $max';
+  }
+
+  @override
+  String menuChooseRange(int min, int max) {
+    return 'Elija de $min a $max';
+  }
+
+  @override
+  String get menuPerGuestHint =>
+      'Cada invitado recibe uno de los platos que elija. Sugerimos uno según sus necesidades, y puede cambiarlo en la pestaña Invitados.';
+
+  @override
+  String get menuServedToAll => 'Todo lo que elija se sirve a todos.';
+
+  @override
+  String menuExtraPrice(String price) {
+    return '+$price por persona';
+  }
+
+  @override
+  String menuContains(String allergens) {
+    return 'Contiene: $allergens';
+  }
+
+  @override
+  String menuGroupTooFew(int min) {
+    return 'Elija al menos $min.';
+  }
+
+  @override
+  String menuGroupTooMany(int max) {
+    return 'Elija como máximo $max.';
+  }
+
+  @override
+  String get menuGroupInvalid =>
+      'Algo elegido aquí ya no se ofrece. Revise esta parte.';
+
+  @override
+  String get menuMissing => 'Elija primero un menú.';
+
+  @override
+  String get menuChildInvalid =>
+      'Ese menú infantil ya no se ofrece. Elija otro.';
+
+  @override
+  String get menuSaveDraft => 'Guardar borrador';
+
+  @override
+  String menuSendTo(String business) {
+    return 'Enviar a $business';
+  }
+
+  @override
+  String get menuUnsaved => 'Cambios sin guardar';
+
+  @override
+  String get menuDiscard => 'Descartar';
+
+  @override
+  String get menuSaved => 'Menú guardado como borrador.';
+
+  @override
+  String menuSubmitted(String business) {
+    return 'Menú enviado a $business.';
+  }
+
+  @override
+  String get menuIncomplete =>
+      'El menú aún no está completo: vea lo marcado en rojo.';
+
+  @override
+  String get menuConflictTitle => 'El menú cambió';
+
+  @override
+  String get menuConflictBody =>
+      'Alguien guardó este menú mientras usted lo cambiaba. Se ha vuelto a cargar: revíselo y haga de nuevo sus cambios.';
+
+  @override
+  String get menuTotalsTitle => 'Totales';
+
+  @override
+  String menuAdultsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count adultos',
+      one: '1 adulto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String menuChildrenCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count niños',
+      one: '1 niño',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get menuTotalsWho =>
+      'Cuentan los invitados que asisten o que aún no han respondido.';
+
+  @override
+  String get menuPlates => 'Raciones por plato';
+
+  @override
+  String get menuEstimatedTotal => 'Total estimado';
+
+  @override
+  String get menuEstimateNote =>
+      'Solo una estimación: no es un presupuesto ni una factura.';
+
+  @override
+  String get menuTotalsAfterSave => 'Los totales se actualizan al guardar.';
+
+  @override
+  String get menuDishSaved => 'Plato guardado.';
+
+  @override
+  String get tagGlutenFree => 'Sin gluten';
+
+  @override
+  String get tagLactoseFree => 'Sin lactosa';
+
+  @override
+  String get allergenGluten => 'Gluten';
+
+  @override
+  String get allergenCrustaceans => 'Crustáceos';
+
+  @override
+  String get allergenEggs => 'Huevos';
+
+  @override
+  String get allergenFish => 'Pescado';
+
+  @override
+  String get allergenPeanuts => 'Cacahuetes';
+
+  @override
+  String get allergenSoy => 'Soja';
+
+  @override
+  String get allergenMilk => 'Leche';
+
+  @override
+  String get allergenNuts => 'Frutos de cáscara';
+
+  @override
+  String get allergenCelery => 'Apio';
+
+  @override
+  String get allergenMustard => 'Mostaza';
+
+  @override
+  String get allergenSesame => 'Sésamo';
+
+  @override
+  String get allergenSulphites => 'Sulfitos';
+
+  @override
+  String get allergenLupin => 'Altramuces';
+
+  @override
+  String get allergenMolluscs => 'Moluscos';
+
+  @override
+  String get dishSuggested => 'sugerido';
+
+  @override
+  String dishLine(String course, String dish) {
+    return '$course: $dish';
+  }
+
+  @override
+  String dishChooseTitle(String name) {
+    return 'Plato de $name';
+  }
+
+  @override
+  String get dishUseSuggestion => 'Usar la sugerencia';
+
+  @override
+  String get dishUseSuggestionHint =>
+      'Elegido según las necesidades del invitado.';
+
+  @override
+  String get errorMenuLocked =>
+      'El menú ya no se puede cambiar: fue aprobado o su plazo terminó.';
+
+  @override
+  String get errorModuleOff => 'Esto ya no está disponible para este evento.';
+
+  @override
+  String get errorMenuIncomplete => 'El menú aún no está completo.';
+
+  @override
+  String get errorVersionConflict =>
+      'Alguien cambió esto mientras tanto. Se ha vuelto a cargar.';
+
+  @override
+  String get eventNothingHere => 'Todavía no hay nada que ver en este evento.';
+
+  @override
+  String get menuRetired => 'Ya no se ofrece';
+
+  @override
+  String get menuChosenRetired =>
+      'El menú elegido ya no se ofrece. Elija otro.';
 }

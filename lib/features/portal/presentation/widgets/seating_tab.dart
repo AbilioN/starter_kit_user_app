@@ -44,7 +44,7 @@ class _SeatingTabState extends State<SeatingTab> with AutomaticKeepAliveClientMi
         if (plan == null) return Center(child: Text(l10n.eventNoPlan));
 
         final states = seatVisuals(detail, highlighted: _highlighted);
-        final editable = detail.can.seat && !state.busy;
+        final editable = detail.canEdit(PortalModuleTypes.seating) && !state.busy;
 
         return LayoutBuilder(
           builder: (context, constraints) {
@@ -61,7 +61,7 @@ class _SeatingTabState extends State<SeatingTab> with AutomaticKeepAliveClientMi
                     onTap: (tap) => _tapSeat(context, detail, tap),
                   ),
                 ),
-                _Legend(hint: detail.can.seat ? l10n.seatingHint : null),
+                _Legend(hint: detail.canEdit(PortalModuleTypes.seating) ? l10n.seatingHint : null),
               ],
             );
             final list = _GuestSeats(detail: detail, editable: editable, onHighlight: _highlight);
@@ -150,7 +150,7 @@ class _SeatSheet extends StatelessWidget {
     final current = detail.guests.where((g) => g.seatId == seatId).firstOrNull ??
         (occupant?.guestId == null ? null : detail.guestById(occupant!.guestId));
     final taken = occupant?.taken == true && current == null;
-    final editable = detail.can.seat;
+    final editable = detail.canEdit(PortalModuleTypes.seating);
 
     final children = <Widget>[
       ListTile(

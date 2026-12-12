@@ -56,6 +56,14 @@ String failureText(AppLocalizations l10n, Failure failure) {
         return l10n.errorTooManyGuests(500);
       case 'invalid_message':
         return l10n.errorInvalidMessage;
+      case 'menu_locked':
+        return l10n.errorMenuLocked;
+      case 'module_off':
+        return l10n.errorModuleOff;
+      case 'menu_incomplete':
+        return l10n.errorMenuIncomplete;
+      case 'version_conflict':
+        return l10n.errorVersionConflict;
     }
     if (failure.message.isNotEmpty) return failure.message;
     if (failure.fieldErrors.isNotEmpty) return failure.fieldErrors.values.first;

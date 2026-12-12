@@ -274,14 +274,15 @@ class EventBloc extends Bloc<EventEvent, EventState> {
   }
 
   /// A refusal is shown; one that says the event changed under the person
-  /// (released, not adaptable any more, gone) also reloads it, so the screen
-  /// stops offering what can no longer be done.
+  /// (released, not adaptable any more, a module switched off, gone) also
+  /// reloads it, so the screen stops offering what can no longer be done.
   Future<void> _refused(Emitter<EventState> emit, Failure failure) async {
     emit(state.copyWith(busy: false, effect: FailureEffect(failure)));
     final stale = failure is ApiFailure &&
         (failure.code == 'released' ||
             failure.code == 'not_adaptable' ||
             failure.code == 'seat_taken' ||
+            failure.code == 'module_off' ||
             failure.status == 404);
     if (!stale) return;
     final reloaded = await getEvent(ref);

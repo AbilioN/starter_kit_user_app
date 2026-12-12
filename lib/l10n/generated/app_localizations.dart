@@ -1451,6 +1451,468 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not sign out: {error}'**
   String homeSignOutError(String error);
+
+  /// No description provided for @eventTabMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu'**
+  String get eventTabMenu;
+
+  /// No description provided for @menuStateDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get menuStateDraft;
+
+  /// No description provided for @menuStateSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get menuStateSubmitted;
+
+  /// No description provided for @menuStateApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get menuStateApproved;
+
+  /// No description provided for @menuChangeUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'You can change it until {date}.'**
+  String menuChangeUntil(String date);
+
+  /// No description provided for @menuClosedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed on {date}.'**
+  String menuClosedOn(String date);
+
+  /// No description provided for @menuIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a menu and its dishes. Save as you go, and send it to {business} when it is ready.'**
+  String menuIntro(String business);
+
+  /// No description provided for @menuWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {business}, waiting for approval. If you change it, you will need to send it again.'**
+  String menuWaiting(String business);
+
+  /// No description provided for @menuApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'This menu was approved by {business}. To change it, contact them.'**
+  String menuApproved(String business);
+
+  /// No description provided for @menuDeadlinePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'The deadline has passed. To change the menu, contact {business}.'**
+  String menuDeadlinePassed(String business);
+
+  /// No description provided for @menuReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This event was released: its menu can be read, not changed.'**
+  String get menuReadOnly;
+
+  /// No description provided for @menuNoneOffered.
+  ///
+  /// In en, this message translates to:
+  /// **'No menu has been offered for this event yet.'**
+  String get menuNoneOffered;
+
+  /// No description provided for @menuChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your menu'**
+  String get menuChooseTitle;
+
+  /// No description provided for @menuChildrenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Children\'s menu'**
+  String get menuChildrenTitle;
+
+  /// No description provided for @menuChildrenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Guests tagged as children eat the children\'s menu when you choose one.'**
+  String get menuChildrenHint;
+
+  /// No description provided for @menuNoChildMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'No children\'s menu'**
+  String get menuNoChildMenu;
+
+  /// No description provided for @menuNoChildMenuHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Children eat the adult menu.'**
+  String get menuNoChildMenuHint;
+
+  /// No description provided for @menuPricePerPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'{price} per person'**
+  String menuPricePerPerson(String price);
+
+  /// No description provided for @menuChosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen'**
+  String get menuChosen;
+
+  /// No description provided for @menuChooseExactly.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {count}'**
+  String menuChooseExactly(int count);
+
+  /// No description provided for @menuChooseUpTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose up to {max}'**
+  String menuChooseUpTo(int max);
+
+  /// No description provided for @menuChooseRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose {min} to {max}'**
+  String menuChooseRange(int min, int max);
+
+  /// No description provided for @menuPerGuestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each guest gets one of the dishes you pick. We suggest one from their needs, and you can change it in the Guests tab.'**
+  String get menuPerGuestHint;
+
+  /// No description provided for @menuServedToAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything you pick is served to everyone.'**
+  String get menuServedToAll;
+
+  /// No description provided for @menuExtraPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'+{price} per person'**
+  String menuExtraPrice(String price);
+
+  /// No description provided for @menuContains.
+  ///
+  /// In en, this message translates to:
+  /// **'Contains: {allergens}'**
+  String menuContains(String allergens);
+
+  /// No description provided for @menuGroupTooFew.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at least {min}.'**
+  String menuGroupTooFew(int min);
+
+  /// No description provided for @menuGroupTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose at most {max}.'**
+  String menuGroupTooMany(int max);
+
+  /// No description provided for @menuGroupInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Something chosen here is no longer offered. Check this course.'**
+  String get menuGroupInvalid;
+
+  /// No description provided for @menuMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a menu first.'**
+  String get menuMissing;
+
+  /// No description provided for @menuChildInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'That children\'s menu is no longer offered. Choose another.'**
+  String get menuChildInvalid;
+
+  /// No description provided for @menuSaveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get menuSaveDraft;
+
+  /// No description provided for @menuSendTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to {business}'**
+  String menuSendTo(String business);
+
+  /// No description provided for @menuUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get menuUnsaved;
+
+  /// No description provided for @menuDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get menuDiscard;
+
+  /// No description provided for @menuSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu saved as a draft.'**
+  String get menuSaved;
+
+  /// No description provided for @menuSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Menu sent to {business}.'**
+  String menuSubmitted(String business);
+
+  /// No description provided for @menuIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'The menu is not complete yet: see what is marked in red.'**
+  String get menuIncomplete;
+
+  /// No description provided for @menuConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The menu changed'**
+  String get menuConflictTitle;
+
+  /// No description provided for @menuConflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone saved this menu while you were changing it. It was reloaded: check it and make your changes again.'**
+  String get menuConflictBody;
+
+  /// No description provided for @menuTotalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals'**
+  String get menuTotalsTitle;
+
+  /// No description provided for @menuAdultsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 adult} other{{count} adults}}'**
+  String menuAdultsCount(int count);
+
+  /// No description provided for @menuChildrenCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 child} other{{count} children}}'**
+  String menuChildrenCount(int count);
+
+  /// No description provided for @menuTotalsWho.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted: guests attending or yet to reply.'**
+  String get menuTotalsWho;
+
+  /// No description provided for @menuPlates.
+  ///
+  /// In en, this message translates to:
+  /// **'Plates per dish'**
+  String get menuPlates;
+
+  /// No description provided for @menuEstimatedTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated total'**
+  String get menuEstimatedTotal;
+
+  /// No description provided for @menuEstimateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate only: not a quote or an invoice.'**
+  String get menuEstimateNote;
+
+  /// No description provided for @menuTotalsAfterSave.
+  ///
+  /// In en, this message translates to:
+  /// **'The totals update when you save.'**
+  String get menuTotalsAfterSave;
+
+  /// No description provided for @menuDishSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Dish saved.'**
+  String get menuDishSaved;
+
+  /// No description provided for @tagGlutenFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Gluten-free'**
+  String get tagGlutenFree;
+
+  /// No description provided for @tagLactoseFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Lactose-free'**
+  String get tagLactoseFree;
+
+  /// No description provided for @allergenGluten.
+  ///
+  /// In en, this message translates to:
+  /// **'Gluten'**
+  String get allergenGluten;
+
+  /// No description provided for @allergenCrustaceans.
+  ///
+  /// In en, this message translates to:
+  /// **'Crustaceans'**
+  String get allergenCrustaceans;
+
+  /// No description provided for @allergenEggs.
+  ///
+  /// In en, this message translates to:
+  /// **'Eggs'**
+  String get allergenEggs;
+
+  /// No description provided for @allergenFish.
+  ///
+  /// In en, this message translates to:
+  /// **'Fish'**
+  String get allergenFish;
+
+  /// No description provided for @allergenPeanuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Peanuts'**
+  String get allergenPeanuts;
+
+  /// No description provided for @allergenSoy.
+  ///
+  /// In en, this message translates to:
+  /// **'Soy'**
+  String get allergenSoy;
+
+  /// No description provided for @allergenMilk.
+  ///
+  /// In en, this message translates to:
+  /// **'Milk'**
+  String get allergenMilk;
+
+  /// No description provided for @allergenNuts.
+  ///
+  /// In en, this message translates to:
+  /// **'Nuts'**
+  String get allergenNuts;
+
+  /// No description provided for @allergenCelery.
+  ///
+  /// In en, this message translates to:
+  /// **'Celery'**
+  String get allergenCelery;
+
+  /// No description provided for @allergenMustard.
+  ///
+  /// In en, this message translates to:
+  /// **'Mustard'**
+  String get allergenMustard;
+
+  /// No description provided for @allergenSesame.
+  ///
+  /// In en, this message translates to:
+  /// **'Sesame'**
+  String get allergenSesame;
+
+  /// No description provided for @allergenSulphites.
+  ///
+  /// In en, this message translates to:
+  /// **'Sulphites'**
+  String get allergenSulphites;
+
+  /// No description provided for @allergenLupin.
+  ///
+  /// In en, this message translates to:
+  /// **'Lupin'**
+  String get allergenLupin;
+
+  /// No description provided for @allergenMolluscs.
+  ///
+  /// In en, this message translates to:
+  /// **'Molluscs'**
+  String get allergenMolluscs;
+
+  /// No description provided for @dishSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'suggested'**
+  String get dishSuggested;
+
+  /// No description provided for @dishLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{course}: {dish}'**
+  String dishLine(String course, String dish);
+
+  /// No description provided for @dishChooseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s dish'**
+  String dishChooseTitle(String name);
+
+  /// No description provided for @dishUseSuggestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the suggestion'**
+  String get dishUseSuggestion;
+
+  /// No description provided for @dishUseSuggestionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Chosen from the guest\'s needs.'**
+  String get dishUseSuggestionHint;
+
+  /// No description provided for @errorMenuLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The menu can no longer be changed: it was approved, or its deadline passed.'**
+  String get errorMenuLocked;
+
+  /// No description provided for @errorModuleOff.
+  ///
+  /// In en, this message translates to:
+  /// **'This is no longer available for this event.'**
+  String get errorModuleOff;
+
+  /// No description provided for @errorMenuIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'The menu is not complete yet.'**
+  String get errorMenuIncomplete;
+
+  /// No description provided for @errorVersionConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone changed this in the meantime. It was reloaded.'**
+  String get errorVersionConflict;
+
+  /// No description provided for @eventNothingHere.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing to see on this event yet.'**
+  String get eventNothingHere;
+
+  /// No description provided for @menuRetired.
+  ///
+  /// In en, this message translates to:
+  /// **'No longer offered'**
+  String get menuRetired;
+
+  /// No description provided for @menuChosenRetired.
+  ///
+  /// In en, this message translates to:
+  /// **'The menu chosen is no longer offered. Choose another.'**
+  String get menuChosenRetired;
 }
 
 class _AppLocalizationsDelegate

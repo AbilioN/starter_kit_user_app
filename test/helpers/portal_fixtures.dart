@@ -14,8 +14,19 @@ Map<String, dynamic> eventRow() => {
       'seated_count': 1,
     };
 
-Map<String, dynamic> eventDetailJson() => {
+/// The modules a menu-enabled event answers with (root docs/30 §3.3).
+List<Map<String, dynamic>> modulesJson({bool menu = true}) => [
+      {'type': 'plan', 'editable': true},
+      {'type': 'guests', 'editable': true},
+      {'type': 'seating', 'editable': true},
+      if (menu) {'type': 'menu', 'editable': true, 'state': 'draft', 'closes_at': '2027-05-14T16:00:00+01:00'},
+    ];
+
+/// The event detail; [modules] null leaves `modules` out, as a server older
+/// than docs/30 does.
+Map<String, dynamic> eventDetailJson({List<Map<String, dynamic>>? modules}) => {
       ...eventRow(),
+      if (modules != null) 'modules': modules,
       'can': {'guests': true, 'seat': true, 'rearrange': true},
       'structure': {
         'version': 4,
@@ -71,3 +82,203 @@ Map<String, dynamic> eventDetailJson() => {
       ],
     };
 
+/// The menu view (root docs/30 §4.8): two adult menus and a children's one;
+/// Classic chosen with one starter and two mains (a per-guest course, so
+/// each guest gets one of them).
+Map<String, dynamic> menuViewJson({
+  String state = 'draft',
+  bool editable = true,
+  bool locked = false,
+  int version = 3,
+  bool withChild = false,
+}) =>
+    {
+      'state': state,
+      'version': version,
+      'editable': editable,
+      'closes_at': '2027-05-14T16:00:00+01:00',
+      'locked': locked,
+      'submitted_at': state == 'draft' ? null : '2027-04-01T10:00:00+01:00',
+      'approved_at': state == 'approved' ? '2027-04-02T10:00:00+01:00' : null,
+      'currency': 'EUR',
+      'menus': [
+        {
+          'id': 'm1',
+          'name': 'Classic',
+          'description': 'Our signature menu, served at the table.',
+          'photo_url': 'http://localhost:8006/storage/menus/e2e/classic.jpg',
+          'price_per_person': '85.00',
+          'for_children': false,
+          'groups': [
+            {
+              'id': 'g_st',
+              'name': 'Starters',
+              'min_choices': 1,
+              'max_choices': 2,
+              'per_guest': false,
+              'options': [
+                {
+                  'id': 'o_soup',
+                  'name': 'Soup',
+                  'description': 'Seasonal vegetables.',
+                  'tags': ['vegan'],
+                  'allergens': ['celery'],
+                  'extra_price': null
+                },
+                {
+                  'id': 'o_salad',
+                  'name': 'Salad',
+                  'description': null,
+                  'tags': ['vegetarian'],
+                  'allergens': ['mustard', 'eggs'],
+                  'extra_price': null
+                },
+                {
+                  'id': 'o_ham',
+                  'name': 'Cured ham',
+                  'description': null,
+                  'tags': [],
+                  'allergens': [],
+                  'extra_price': null
+                },
+              ],
+            },
+            {
+              'id': 'g_main',
+              'name': 'Main course',
+              'min_choices': 1,
+              'max_choices': 2,
+              'per_guest': true,
+              'options': [
+                {
+                  'id': 'o_veal',
+                  'name': 'Veal',
+                  'description': null,
+                  'tags': [],
+                  'allergens': ['milk'],
+                  'extra_price': null
+                },
+                {
+                  'id': 'o_fish',
+                  'name': 'Sea bass',
+                  'description': null,
+                  'tags': [],
+                  'allergens': ['fish'],
+                  'extra_price': null
+                },
+                {
+                  'id': 'o_risotto',
+                  'name': 'Mushroom risotto',
+                  'description': null,
+                  'tags': ['vegetarian', 'gluten_free'],
+                  'allergens': ['milk'],
+                  'extra_price': '5.00',
+                },
+              ],
+            },
+          ],
+        },
+        {
+          'id': 'm2',
+          'name': 'Garden',
+          'description': 'Plants only.',
+          'photo_url': null,
+          'price_per_person': '70.00',
+          'for_children': false,
+          'groups': [
+            {
+              'id': 'g2_main',
+              'name': 'Main course',
+              'min_choices': 1,
+              'max_choices': 1,
+              'per_guest': true,
+              'options': [
+                {
+                  'id': 'o_curry',
+                  'name': 'Curry',
+                  'description': null,
+                  'tags': ['vegan'],
+                  'allergens': [],
+                  'extra_price': null
+                },
+              ],
+            },
+          ],
+        },
+        {
+          'id': 'mk',
+          'name': 'Little ones',
+          'description': null,
+          'photo_url': null,
+          'price_per_person': '30.00',
+          'for_children': true,
+          'groups': [
+            {
+              'id': 'g_kid',
+              'name': 'Main course',
+              'min_choices': 1,
+              'max_choices': 1,
+              'per_guest': false,
+              'options': [
+                {
+                  'id': 'o_pasta',
+                  'name': 'Pasta',
+                  'description': null,
+                  'tags': ['vegetarian'],
+                  'allergens': ['gluten'],
+                  'extra_price': null
+                },
+              ],
+            },
+          ],
+        },
+      ],
+      'selection': {
+        'menu_id': 'm1',
+        'child_menu_id': null,
+        'options': {
+          'g_st': ['o_soup'],
+          'g_main': ['o_veal', 'o_fish'],
+        },
+      },
+      'guests': [
+        {
+          'guest_id': 'g1',
+          'name': 'Ana',
+          'child': false,
+          'menu_id': 'm1',
+          'dishes': {
+            'g_main': {'option_id': 'o_veal', 'suggested': true},
+          },
+        },
+        {
+          'guest_id': 'g2',
+          'name': 'Rui',
+          'child': false,
+          'menu_id': 'm1',
+          'dishes': {
+            'g_main': {'option_id': 'o_fish', 'suggested': false},
+          },
+        },
+        if (withChild)
+          {
+            'guest_id': 'g4',
+            'name': 'Leo',
+            'child': true,
+            'menu_id': 'm1',
+            'dishes': {
+              'g_main': {'option_id': 'o_veal', 'suggested': true},
+            }
+          },
+      ],
+      'summary': {
+        'adults': 2,
+        'children': withChild ? 1 : 0,
+        'plates': [
+          {'menu_id': 'm1', 'group_id': 'g_st', 'option_id': 'o_soup', 'name': 'Soup', 'count': 2},
+          {'menu_id': 'm1', 'group_id': 'g_main', 'option_id': 'o_veal', 'name': 'Veal', 'count': 1},
+          {'menu_id': 'm1', 'group_id': 'g_main', 'option_id': 'o_fish', 'name': 'Sea bass', 'count': 1},
+        ],
+        'estimated_total': '170.00',
+      },
+    };

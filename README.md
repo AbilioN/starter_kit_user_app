@@ -1,9 +1,16 @@
 # Starter Kit — user app
 
 The end-user app: the customer portal (a platform account, the business
-directory, "my businesses", and inside a business its events with Plan /
-Guests / Seating — root `docs/29` §6), plus the original workspace login and
-chat, still reachable from the entry screen ("Sign in to a workspace").
+directory, "my businesses", and inside a business its events — root
+`docs/29` §6), plus the original workspace login and chat, still reachable
+from the entry screen ("Sign in to a workspace").
+
+An event's tabs are the modules the business has on for it, in the server's
+order (root `docs/30` §3.3): Plan, Guests, Seating and Menu today. A type
+the app does not know is skipped; a server that sends no `modules` gets the
+three tabs of `docs/29`. The Menu tab chooses the menu, saves it as a draft
+and sends it to the business; with a per-guest course the Guests tab shows
+and changes each guest's dish.
 
 ## Backends and `--dart-define`s
 

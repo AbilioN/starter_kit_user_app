@@ -137,8 +137,24 @@ class EventDetailModel {
             ),
       seats: seats,
       guests: guests,
+      modules: json['modules'] is List ? PortalModuleModel.listFromJson(json['modules']) : null,
     );
   }
+}
+
+class PortalModuleModel {
+  /// `[{ type, editable, state?, closes_at? }]`, in the server's order.
+  static List<PortalModule> listFromJson(dynamic raw) => [
+        for (final item in asList(raw))
+          if (asMapOrNull(item) case final Map<String, dynamic> m)
+            if (readStringOrNull(m, 'type') case final String type)
+              PortalModule(
+                type: type,
+                editable: readBool(m, 'editable'),
+                state: readStringOrNull(m, 'state'),
+                closesAt: readStringOrNull(m, 'closes_at'),
+              ),
+      ];
 }
 
 class GuestModel {

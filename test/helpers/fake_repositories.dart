@@ -6,9 +6,12 @@ import 'package:starter_kit/features/account/domain/entities/account.dart';
 import 'package:starter_kit/features/account/domain/repositories/account_repository.dart';
 import 'package:starter_kit/features/floor_plan/domain/entities/element_type.dart';
 import 'package:starter_kit/features/floor_plan/domain/entities/plan_document.dart';
+import 'package:starter_kit/features/portal/data/models/menu_models.dart';
 import 'package:starter_kit/features/portal/data/models/portal_models.dart';
+import 'package:starter_kit/features/portal/domain/entities/menu_entities.dart';
 import 'package:starter_kit/features/portal/domain/entities/portal_entities.dart';
 import 'package:starter_kit/features/portal/domain/repositories/portal_repository.dart';
+import 'package:starter_kit/features/portal/domain/services/menu_rules.dart';
 
 import 'portal_fixtures.dart';
 
@@ -67,6 +70,17 @@ class FakeAccountRepository implements AccountRepository {
 /// event as it now is, like the CRM.
 class FakePortalRepository implements PortalRepository {
   late EventDetail detail = EventDetailModel.fromJson(eventDetailJson());
+
+  /// The event's menu, kept as the CRM would (docs/30 §4): versions,
+  /// completeness on submit.
+  EventMenu menu = EventMenuModel.fromJson(menuViewJson());
+  int menuReads = 0;
+  final List<(int, MenuSelection)> menuSaves = [];
+  final List<int> menuSubmits = [];
+  final List<(String, Map<String, String?>)> dishes = [];
+
+  /// Answered instead, once each, by the next menu calls.
+  final List<Failure> menuRefusals = [];
   List<PortalEvent> eventList = [EventDetailModel.fromJson(eventDetailJson())];
   final List<List<GuestDraft>> added = [];
   final List<(String, String?)> seated = [];
@@ -105,6 +119,7 @@ class FakePortalRepository implements PortalRepository {
         plan: detail.plan,
         seats: detail.seats,
         guests: guests,
+        modules: detail.modules,
       );
 
   @override
@@ -159,6 +174,70 @@ class FakePortalRepository implements PortalRepository {
     bool unseatConfirmed = false,
   }) async =>
       Right(detail);
+
+  @override
+  Future<Either<Failure, EventMenu>> eventMenu(String tenant, String eventId) async {
+    menuReads++;
+    return Right(menu);
+  }
+
+  Failure? _refusal() => menuRefusals.isEmpty ? null : menuRefusals.removeAt(0);
+
+  static const _conflict =
+      ApiFailure('Someone saved first.', status: 409, code: 'version_conflict', data: {'version': 9});
+
+  @override
+  Future<Either<Failure, EventMenu>> saveEventMenu(
+    String tenant,
+    String eventId, {
+    required int baseVersion,
+    required MenuSelection selection,
+  }) async {
+    menuSaves.add((baseVersion, selection));
+    if (_refusal() case final Failure failure) return Left(failure);
+    if (baseVersion != menu.version) return const Left(_conflict);
+    menu = menu.copyWith(selection: selection, version: menu.version + 1, state: MenuStates.draft);
+    return Right(menu);
+  }
+
+  @override
+  Future<Either<Failure, EventMenu>> submitEventMenu(String tenant, String eventId, {required int baseVersion}) async {
+    menuSubmits.add(baseVersion);
+    if (_refusal() case final Failure failure) return Left(failure);
+    if (baseVersion != menu.version) return const Left(_conflict);
+    final check = MenuRules.check(menu, menu.selection);
+    if (!check.isComplete) {
+      return Left(ApiFailure('The menu is not complete.', status: 422, code: 'menu_incomplete', fieldErrors: {
+        for (final id in check.groups.keys) 'options.$id': 'Not enough options.',
+      }));
+    }
+    menu = menu.copyWith(state: MenuStates.submitted, version: menu.version + 1);
+    return Right(menu);
+  }
+
+  @override
+  Future<Either<Failure, EventMenu>> setGuestDishes(
+    String tenant,
+    String eventId,
+    String guestId,
+    Map<String, String?> dishes,
+  ) async {
+    this.dishes.add((guestId, dishes));
+    if (_refusal() case final Failure failure) return Left(failure);
+    menu = menu.copyWith(guests: [
+      for (final g in menu.guests)
+        g.guestId != guestId
+            ? g
+            : MenuGuest(guestId: g.guestId, name: g.name, child: g.child, menuId: g.menuId, dishes: {
+                ...g.dishes,
+                for (final entry in dishes.entries)
+                  entry.key: entry.value == null
+                      ? GuestDish(optionId: menu.selection.picked(entry.key).first)
+                      : GuestDish(optionId: entry.value!, suggested: false),
+              }),
+    ]);
+    return Right(menu);
+  }
 
   @override
   void forgetTokens() {}

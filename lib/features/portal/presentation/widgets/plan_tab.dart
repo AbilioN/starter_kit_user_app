@@ -6,12 +6,13 @@ import '../../../floor_plan/domain/entities/element_type.dart';
 import '../../../floor_plan/domain/entities/plan_document.dart';
 import '../../../floor_plan/domain/services/plan_geometry.dart';
 import '../../../floor_plan/presentation/widgets/plan_view.dart';
+import '../../domain/entities/portal_entities.dart';
 import '../bloc/event_bloc.dart';
 import '../bloc/plan_edit_cubit.dart';
 import 'palette_sheet.dart';
 
 /// The Plan tab (root docs/29 §6.4): the room and the event's plan, read-only
-/// unless the business marked the space adaptable (`can.rearrange`). Then
+/// unless the plan module is editable (the space is adaptable). Then
 /// the furniture can be moved, turned, added from the business's palette and
 /// removed, and saved with the panel's 409 handling.
 class PlanTab extends StatefulWidget {
@@ -49,7 +50,7 @@ class _PlanTabState extends State<PlanTab> with AutomaticKeepAliveClientMixin {
         if (detail == null) return const SizedBox.shrink();
         if (plan == null) return Center(child: Text(l10n.eventNoPlan));
 
-        if (!detail.can.rearrange) {
+        if (!detail.canEdit(PortalModuleTypes.plan)) {
           return PlanView(structure: detail.structure?.document, plan: plan.document, controller: _view);
         }
 
