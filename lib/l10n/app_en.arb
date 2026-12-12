@@ -17,7 +17,7 @@
   "errorEmailTaken": "An account with this e-mail already exists.",
   "errorInvalidCode": "That code is not right, or it has expired.",
   "errorEmailNotVerified": "Verify your e-mail first.",
-  "errorNotAClient": "This business has not opened its portal to you.",
+  "errorNotAClient": "Available once you are a client of this business.",
   "errorInvitationExpired": "This invitation has expired. Ask the business for a new one.",
   "errorInvitationUsed": "This invitation was already accepted by another account.",
   "errorContactLinked": "This invitation belongs to someone already linked to another account.",
@@ -708,5 +708,194 @@
     }
   },
   "errorChargeClosed": "This charge is no longer open: it was paid or cancelled in the meantime.",
-  "errorPaymentsUnavailable": "Payments are not available right now."
+  "errorPaymentsUnavailable": "Payments are not available right now.",
+  "homeNothingYet": "Nothing here yet.",
+  "prospectIntro": "Here you can read and answer the proposals {business} sends you. Once you accept one, your event appears here too.",
+  "@prospectIntro": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "levelProspect": "Read and answer the proposals {business} sends you.",
+  "@levelProspect": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalsTitle": "Proposals",
+  "proposalsNone": "{business} has not sent you a proposal yet.",
+  "@proposalsNone": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalStateSent": "Waiting for you",
+  "proposalStateAccepted": "Accepted",
+  "proposalStateDeclined": "Declined",
+  "proposalStateExpired": "Expired",
+  "proposalNumber": "{number} · version {version}",
+  "@proposalNumber": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "version": {
+        "type": "int"
+      }
+    }
+  },
+  "proposalValidUntil": "Valid until {date}",
+  "@proposalValidUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalAcceptedOn": "Accepted on {date}",
+  "@proposalAcceptedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalMissing": "This proposal is no longer available. {business} may have replaced it with a new version.",
+  "@proposalMissing": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalAnswerHint": "Read the proposal and its terms, then accept and sign it, or decline it.",
+  "proposalEventTitle": "Your event",
+  "proposalGuests": "{count, plural, =1{1 guest (estimate)} other{{count} guests (estimate)}}",
+  "@proposalGuests": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "proposalLinesTitle": "What is included",
+  "proposalLineQuantity": "{quantity} × {price}",
+  "@proposalLineQuantity": {
+    "placeholders": {
+      "quantity": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalSubtotal": "Subtotal",
+  "proposalDiscount": "Discount",
+  "proposalTax": "Tax ({rate}%)",
+  "@proposalTax": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalTotal": "Total",
+  "proposalScheduleTitle": "Payment schedule",
+  "proposalTermsTitle": "Terms and conditions",
+  "proposalOpenPdf": "Open the PDF",
+  "proposalOpenSignedPdf": "Open the signed copy",
+  "proposalPdfNotOpened": "The PDF was downloaded, but nothing on this device could open it.",
+  "proposalAccept": "Accept and sign",
+  "proposalDecline": "Decline",
+  "proposalAcceptIntro": "By signing, you accept this proposal and its terms. {business} keeps a record of your name, the date and time, and the document you were shown.",
+  "@proposalAcceptIntro": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalSignerName": "Your full name",
+  "proposalAgree": "I have read and accept this proposal and its terms",
+  "proposalFingerprint": "Document fingerprint (SHA-256): {hash}",
+  "@proposalFingerprint": {
+    "placeholders": {
+      "hash": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalNoDocument": "The document is not ready yet. Try again in a moment.",
+  "proposalAcceptedToast": "Proposal accepted and signed.",
+  "proposalNowClient": "You are now a client of {business}. Your event is in your portal.",
+  "@proposalNowClient": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalGoToPortal": "Go to your portal",
+  "proposalDeclineTitle": "Decline this proposal",
+  "proposalDeclineIntro": "{business} is told that you declined. You can tell them why, if you like.",
+  "@proposalDeclineIntro": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalDeclineReason": "Reason (optional)",
+  "proposalDeclineConfirm": "Decline the proposal",
+  "proposalDeclinedToast": "Proposal declined.",
+  "proposalSignedBy": "Accepted and signed by {name} on {date}.",
+  "@proposalSignedBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalRecordedBy": "Accepted on {date}, recorded by {business}.",
+  "@proposalRecordedBy": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalDeclinedNote": "You declined this proposal.",
+  "proposalDeclineReasonNote": "Your reason: {reason}",
+  "@proposalDeclineReasonNote": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "proposalExpiredNote": "This proposal has expired. Ask {business} for a new one.",
+  "@proposalExpiredNote": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "errorProposalChanged": "This proposal changed since you opened it. It was reloaded: read it again before signing.",
+  "errorProposalExpired": "This proposal has expired, so it can no longer be accepted. Ask the business for a new one.",
+  "errorProposalClosed": "This proposal is no longer open: it was withdrawn, accepted or declined in the meantime.",
+  "errorDateTaken": "The date is no longer available; the business has been told. Nothing was signed."
 }

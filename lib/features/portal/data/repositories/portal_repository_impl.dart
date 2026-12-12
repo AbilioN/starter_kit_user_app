@@ -8,6 +8,7 @@ import '../../domain/entities/menu_entities.dart';
 import '../../domain/entities/payment_entities.dart';
 import '../../domain/entities/plan_save_failures.dart';
 import '../../domain/entities/portal_entities.dart';
+import '../../domain/entities/proposal_entities.dart';
 import '../../domain/repositories/portal_repository.dart';
 import '../datasources/portal_remote_data_source.dart';
 import '../models/portal_models.dart';
@@ -133,6 +134,30 @@ class PortalRepositoryImpl implements PortalRepository {
     required bool succeed,
   }) =>
       guardApi(() => _remote.simulatePayment(tenant, eventId, chargeId, succeed));
+
+  @override
+  Future<Either<Failure, List<ProposalSummary>>> proposals(String tenant) => guardApi(() => _remote.proposals(tenant));
+
+  @override
+  Future<Either<Failure, ProposalDetail>> proposal(String tenant, String proposalId) =>
+      guardApi(() => _remote.proposal(tenant, proposalId));
+
+  @override
+  Future<Either<Failure, ProposalAccepted>> acceptProposal(
+    String tenant,
+    String proposalId, {
+    required String signerName,
+    required String? documentSha256,
+  }) =>
+      guardApi(() => _remote.acceptProposal(tenant, proposalId, signerName, documentSha256));
+
+  @override
+  Future<Either<Failure, ProposalDetail>> declineProposal(String tenant, String proposalId, {String? reason}) =>
+      guardApi(() => _remote.declineProposal(tenant, proposalId, reason));
+
+  @override
+  Future<Either<Failure, List<int>>> proposalPdf(String tenant, String proposalId, {bool signed = false}) =>
+      guardApi(() => _remote.proposalPdf(tenant, proposalId, signed));
 
   @override
   void forgetTokens() => _tokens.clear();

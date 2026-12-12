@@ -62,7 +62,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get errorNotAClient =>
-      'Esta empresa todavía no le ha abierto su portal.';
+      'Disponible cuando sea cliente de esta empresa.';
 
   @override
   String get errorInvitationExpired =>
@@ -1185,4 +1185,206 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errorPaymentsUnavailable =>
       'Los pagos no están disponibles en este momento.';
+
+  @override
+  String get homeNothingYet => 'Todavía no hay nada aquí.';
+
+  @override
+  String prospectIntro(String business) {
+    return 'Aquí puede leer y responder a las propuestas que le envía $business. Cuando acepte una, su evento también aparecerá aquí.';
+  }
+
+  @override
+  String levelProspect(String business) {
+    return 'Lea y responda a las propuestas que le envía $business.';
+  }
+
+  @override
+  String get proposalsTitle => 'Propuestas';
+
+  @override
+  String proposalsNone(String business) {
+    return '$business todavía no le ha enviado ninguna propuesta.';
+  }
+
+  @override
+  String get proposalStateSent => 'Esperando su respuesta';
+
+  @override
+  String get proposalStateAccepted => 'Aceptada';
+
+  @override
+  String get proposalStateDeclined => 'Rechazada';
+
+  @override
+  String get proposalStateExpired => 'Caducada';
+
+  @override
+  String proposalNumber(String number, int version) {
+    return '$number · versión $version';
+  }
+
+  @override
+  String proposalValidUntil(String date) {
+    return 'Válida hasta el $date';
+  }
+
+  @override
+  String proposalAcceptedOn(String date) {
+    return 'Aceptada el $date';
+  }
+
+  @override
+  String proposalMissing(String business) {
+    return 'Esta propuesta ya no está disponible. Puede que $business la haya sustituido por una nueva versión.';
+  }
+
+  @override
+  String get proposalAnswerHint =>
+      'Lea la propuesta y sus términos; después, acéptela y fírmela, o recházela.';
+
+  @override
+  String get proposalEventTitle => 'Su evento';
+
+  @override
+  String proposalGuests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invitados (estimación)',
+      one: '1 invitado (estimación)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get proposalLinesTitle => 'Qué incluye';
+
+  @override
+  String proposalLineQuantity(String quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String get proposalSubtotal => 'Subtotal';
+
+  @override
+  String get proposalDiscount => 'Descuento';
+
+  @override
+  String proposalTax(String rate) {
+    return 'Impuestos ($rate%)';
+  }
+
+  @override
+  String get proposalTotal => 'Total';
+
+  @override
+  String get proposalScheduleTitle => 'Calendario de pagos';
+
+  @override
+  String get proposalTermsTitle => 'Términos y condiciones';
+
+  @override
+  String get proposalOpenPdf => 'Abrir el PDF';
+
+  @override
+  String get proposalOpenSignedPdf => 'Abrir la copia firmada';
+
+  @override
+  String get proposalPdfNotOpened =>
+      'El PDF se ha descargado, pero ninguna aplicación de este dispositivo ha podido abrirlo.';
+
+  @override
+  String get proposalAccept => 'Aceptar y firmar';
+
+  @override
+  String get proposalDecline => 'Rechazar';
+
+  @override
+  String proposalAcceptIntro(String business) {
+    return 'Al firmar, acepta esta propuesta y sus términos. $business guarda un registro de su nombre, la fecha y la hora, y el documento que se le mostró.';
+  }
+
+  @override
+  String get proposalSignerName => 'Su nombre completo';
+
+  @override
+  String get proposalAgree => 'He leído y acepto esta propuesta y sus términos';
+
+  @override
+  String proposalFingerprint(String hash) {
+    return 'Huella del documento (SHA-256): $hash';
+  }
+
+  @override
+  String get proposalNoDocument =>
+      'El documento aún no está listo. Inténtelo de nuevo en un momento.';
+
+  @override
+  String get proposalAcceptedToast => 'Propuesta aceptada y firmada.';
+
+  @override
+  String proposalNowClient(String business) {
+    return 'Ya es cliente de $business. Su evento está en su portal.';
+  }
+
+  @override
+  String get proposalGoToPortal => 'Ir a su portal';
+
+  @override
+  String get proposalDeclineTitle => 'Rechazar esta propuesta';
+
+  @override
+  String proposalDeclineIntro(String business) {
+    return '$business sabrá que la ha rechazado. Si quiere, puede decirle por qué.';
+  }
+
+  @override
+  String get proposalDeclineReason => 'Motivo (opcional)';
+
+  @override
+  String get proposalDeclineConfirm => 'Rechazar la propuesta';
+
+  @override
+  String get proposalDeclinedToast => 'Propuesta rechazada.';
+
+  @override
+  String proposalSignedBy(String name, String date) {
+    return 'Aceptada y firmada por $name el $date.';
+  }
+
+  @override
+  String proposalRecordedBy(String business, String date) {
+    return 'Aceptada el $date, registrada por $business.';
+  }
+
+  @override
+  String get proposalDeclinedNote => 'Rechazó esta propuesta.';
+
+  @override
+  String proposalDeclineReasonNote(String reason) {
+    return 'Su motivo: $reason';
+  }
+
+  @override
+  String proposalExpiredNote(String business) {
+    return 'Esta propuesta ha caducado. Pida una nueva a $business.';
+  }
+
+  @override
+  String get errorProposalChanged =>
+      'Esta propuesta ha cambiado desde que la abrió. Se ha vuelto a cargar: léala de nuevo antes de firmar.';
+
+  @override
+  String get errorProposalExpired =>
+      'Esta propuesta ha caducado y ya no se puede aceptar. Pida una nueva a la empresa.';
+
+  @override
+  String get errorProposalClosed =>
+      'Esta propuesta ya no está abierta: se retiró, se aceptó o se rechazó mientras tanto.';
+
+  @override
+  String get errorDateTaken =>
+      'La fecha ya no está disponible; se ha avisado a la empresa. No se ha firmado nada.';
 }

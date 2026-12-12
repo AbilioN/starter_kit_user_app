@@ -23,14 +23,16 @@ class BusinessTile extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
 
-  const BusinessTile({super.key, required this.business, this.trailing, this.onTap});
+  /// A line under the kind and city: what the person will find inside.
+  final String? note;
+
+  const BusinessTile({super.key, required this.business, this.trailing, this.onTap, this.note});
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final subtitle = [kindLabel(l10n, business.kind), business.city ?? '']
-        .where((s) => s.isNotEmpty)
-        .join(' · ');
+    final place = [kindLabel(l10n, business.kind), business.city ?? ''].where((s) => s.isNotEmpty).join(' · ');
+    final subtitle = [place, note ?? ''].where((s) => s.isNotEmpty).join('\n');
     return BrandTheme(
       primaryColor: business.primaryColor,
       child: Builder(

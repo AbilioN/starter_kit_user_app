@@ -5,6 +5,9 @@
 // menu (root docs/30): choose, save, send, a guest's dish, approval; and
 // root docs/31: the menu read in a second language, a dish's photos, and
 // simulated payments (a decline, then a success, the totals moving).
+// A second test follows root docs/32 §9: a prospect (an inquiry) opens the
+// business, reads the proposal the business sent, accepts and signs it,
+// and becomes a client with the event.
 //
 // Skipped unless E2E_LIVE is set. It writes ONLY to the CRM's `e2e` tenant
 // (rebuilt by `php artisan e2e:reset-tenant`) and registers one new platform
@@ -30,7 +33,10 @@ import 'package:starter_kit/features/account/data/datasources/account_remote_dat
 import 'package:starter_kit/features/account/data/repositories/account_repository_impl.dart';
 import 'package:starter_kit/features/businesses/data/datasources/businesses_remote_data_source.dart';
 import 'package:starter_kit/features/businesses/data/repositories/businesses_repository_impl.dart';
+import 'package:starter_kit/core/events/client_upgrades.dart';
 import 'package:starter_kit/features/businesses/domain/entities/business_link.dart';
+import 'package:starter_kit/features/businesses/domain/usecases/businesses_usecases.dart';
+import 'package:starter_kit/features/businesses/presentation/bloc/my_businesses_cubit.dart';
 import 'package:starter_kit/features/directory/data/datasources/directory_remote_data_source.dart';
 import 'package:starter_kit/features/directory/data/repositories/directory_repository_impl.dart';
 import 'package:starter_kit/features/floor_plan/domain/entities/plan_document.dart';
@@ -44,6 +50,10 @@ import 'package:starter_kit/features/portal/domain/entities/menu_entities.dart';
 import 'package:starter_kit/features/portal/domain/entities/payment_entities.dart';
 import 'package:starter_kit/features/portal/domain/entities/plan_save_failures.dart';
 import 'package:starter_kit/features/portal/domain/entities/portal_entities.dart';
+import 'package:starter_kit/features/portal/domain/entities/proposal_entities.dart';
+import 'package:starter_kit/features/portal/domain/usecases/portal_usecases.dart';
+import 'package:starter_kit/features/portal/domain/usecases/proposal_usecases.dart';
+import 'package:starter_kit/features/portal/presentation/bloc/proposal_cubit.dart';
 
 const tenant = 'e2e';
 final env = Platform.environment;
@@ -124,13 +134,28 @@ final banquet = {
   'elements': [seatRow('rowA', 'A', 400), seatRow('rowB', 'B', 550), table('t7', '7', 1000, 1050)],
 };
 
-Future<String> codeFor(String email, DateTime since) => until('the code e-mailed to $email', () async {
+/// The messages Mailpit holds for [email].
+Future<List<Map>> mailTo(String email) async {
+  final mailpit = Dio(BaseOptions(baseUrl: mailpitUrl));
+  final list =
+      (await mailpit.get<dynamic>('/api/v1/search', queryParameters: {'query': 'to:"$email"', 'limit': 50})).data;
+  return (list['messages'] as List)
+      .cast<Map>()
+      .where((m) => (m['To'] as List).any((t) => (t['Address'] as String).toLowerCase() == email.toLowerCase()))
+      .toList();
+}
+
+/// The ids of the messages [email] already has: taken before the action
+/// whose e-mail is to be read. "Sent after the action" is told by these ids,
+/// never by timestamps: this machine's clock steps backwards every half a
+/// minute (WSL2 resyncing it), so a fresh message can carry a time earlier
+/// than the moment the test asked for it.
+Future<Set<String>> mailbox(String email) async => {for (final m in await mailTo(email)) '${m['ID']}'};
+
+/// The six-digit code in the newest e-mail to [email] that is not in [before].
+Future<String> codeFor(String email, Set<String> before) => until('the code e-mailed to $email', () async {
       final mailpit = Dio(BaseOptions(baseUrl: mailpitUrl));
-      final list = (await mailpit.get<dynamic>('/api/v1/messages', queryParameters: {'limit': 50})).data;
-      for (final m in (list['messages'] as List)) {
-        final to = (m['To'] as List).map((t) => (t['Address'] as String).toLowerCase());
-        if (!to.contains(email.toLowerCase())) continue;
-        if (DateTime.parse(m['Created'] as String).isBefore(since)) continue;
+      for (final m in (await mailTo(email)).where((m) => !before.contains('${m['ID']}'))) {
         final text = (await mailpit.get<dynamic>('/api/v1/message/${m['ID']}')).data['Text'] as String;
         final code = RegExp(r'^(\d{6})\s*$', multiLine: true).firstMatch(text)?.group(1);
         if (code != null) return code;
@@ -189,9 +214,9 @@ void main() {
 
     // A person creates an account and verifies it with the e-mailed code.
     final email = 'flutter-$run@example.test';
-    final since = DateTime.now().toUtc().subtract(const Duration(seconds: 2));
+    final inbox = await mailbox(email);
     right(await accounts.register(name: 'Flutter $run', email: email, password: 'correct horse battery', locale: 'en'));
-    final account = right(await accounts.verifyEmail(email, await codeFor(email, since)));
+    final account = right(await accounts.verifyEmail(email, await codeFor(email, inbox)));
     expect(account.emailVerified, isTrue);
     expect(store.tokens, isNotNull);
 
@@ -589,4 +614,189 @@ void main() {
     expect(await session.refresh(), isFalse);
     expect(store.tokens, isNull, reason: 'a refused refresh ends the session on the device');
   }, skip: skip, timeout: const Timeout(Duration(minutes: 6)));
+
+  test('a prospect reads a proposal, accepts and signs it, and becomes a client with the event (docs/32 §9)', () async {
+    final store = InMemorySessionStore();
+    Dio platformDio() => Dio(BaseOptions(baseUrl: platformUrl));
+    final session = SessionManager(store: store, refreshDio: platformDio());
+    final platform = PlatformApiClient(dio: platformDio(), session: session);
+    final tokens = PortalTokenProvider.platform(platform);
+    final accounts = AccountRepositoryImpl(AccountRemoteDataSource(platform, session), session);
+    final directory = DirectoryRepositoryImpl(DirectoryRemoteDataSource(platform));
+    final businesses = BusinessesRepositoryImpl(BusinessesRemoteDataSource(platform));
+    final portal = PortalRepositoryImpl(
+      PortalRemoteDataSource(PortalClient(dio: Dio(), tokens: tokens, tenantInQuery: true, localeTag: () => 'en')),
+      tokens,
+    );
+
+    final crm = await Crm.owner();
+    await crm.call(
+        'PUT', '/public-profile', {'listed': true, 'name': 'Flutter hall $run', 'kind': 'venues', 'city': 'Porto'});
+    await until('e2e in the directory', () async => (await directory.business(tenant)).fold((_) => null, (b) => b));
+
+    final email = 'flutter-prospect-$run@example.test';
+    final inbox = await mailbox(email);
+    right(
+        await accounts.register(name: 'Prospect $run', email: email, password: 'correct horse battery', locale: 'en'));
+    right(await accounts.verifyEmail(email, await codeFor(email, inbox)));
+
+    // An inquiry: interested, and the business opens in prospect mode.
+    final inquiry = right(await directory.sendInquiry(tenant, message: 'A dinner for 20, from the app.'));
+    expect(inquiry.level, LinkLevel.interested);
+    final link = await until('the interested link to carry a portal', () async {
+      final mine = right(await businesses.myBusinesses());
+      return mine.where((l) => l.tenant == tenant && l.portal != null).firstOrNull;
+    });
+    expect(link.level, LinkLevel.interested);
+    expect(link.opens, isTrue);
+
+    // The CRM learns of the inquiry by webhook; until then the token has no
+    // contact behind it.
+    final me =
+        await until('the CRM to know the prospect', () async => (await portal.me(tenant)).fold((_) => null, (m) => m));
+    expect(me.relationship, Relationships.prospect);
+    expect(me.email, email, reason: "a prospect's name and e-mail are the contact's (docs/32 §11.2)");
+    expect(me.isProspect, isTrue);
+    var home = right(await GetPortalHomeUseCase(portal)(tenant));
+    expect(home.sections, isEmpty, reason: 'no proposal yet: nothing here');
+    final gated = left(await portal.events(tenant)) as ApiFailure;
+    expect(gated.status, 403);
+    expect(gated.code, 'not_a_client');
+
+    // The business writes a proposal for a space and a date, and sends it.
+    final contact = await until('the contact from the inquiry', () async {
+      final found = (await crm.dio.get<dynamic>('/contacts', queryParameters: {'q': email})).data['data'] as List;
+      return found.cast<Map>().where((c) => c['email'] == email).firstOrNull;
+    });
+    final deal = await until('the deal from the inquiry', () async {
+      final found = (await crm.dio.get<dynamic>('/deals', queryParameters: {'contact_id': contact['id']})).data['data'];
+      return (found as List).cast<Map>().firstOrNull;
+    });
+    final dealId = '${deal['id']}';
+    // Acceptance moves the deal to a stage that grants the portal.
+    final pipelines = ((await crm.call('GET', '/pipelines'))['data']['pipelines'] as List).cast<Map>();
+    final pipeline = pipelines.firstWhere((p) => '${p['id']}' == '${deal['pipeline_id']}',
+        orElse: () => pipelines.firstWhere((p) => p['is_default'] == true, orElse: () => pipelines.first));
+    final stage = (pipeline['stages'] as List)
+            .cast<Map>()
+            .where((s) => s['grants_portal'] == true && s['is_active'] == true)
+            .firstOrNull ??
+        (await crm
+            .call('POST', '/pipelines/${pipeline['id']}/stages', {'name': 'Client', 'grants_portal': true}))['data'];
+    await crm.call('PATCH', '/pipelines/${pipeline['id']}', {'proposal_accepted_stage_id': '${stage['id']}'});
+
+    final space = (await crm.call('POST', '/resources', {'name': 'Proposal hall $run'}))['data'];
+    final date = ymd(DateTime.now().add(const Duration(days: 45)));
+    final draft = (await crm.call('POST', '/deals/$dealId/proposals', {
+      'title': 'Team dinner $run',
+      'resource_id': '${space['id']}',
+      'starts_on': date,
+      'ends_on': date,
+      'guests_estimate': 20,
+    }))['data'];
+    final proposalId = '${draft['id']}';
+    await crm.call('PATCH', '/proposals/$proposalId', {
+      'tax_rate': 23,
+      'terms': 'Terms of the live test $run.',
+      'lines': [
+        {'kind': 'space', 'description': 'Proposal hall $run', 'quantity': 1, 'unit_price': 1500},
+        {'kind': 'custom', 'description': 'Welcome drinks', 'quantity': 20, 'unit_price': 12.5},
+        {'kind': 'discount', 'description': 'Opening discount', 'quantity': 1, 'unit_price': 100},
+      ],
+    });
+    await crm.call('POST', '/proposals/$proposalId/send');
+
+    // The prospect's home now lists it, waiting for them; still no events.
+    home = right(await GetPortalHomeUseCase(portal)(tenant));
+    expect(home.sections.map((s) => s.type), [HomeSection.proposals]);
+    expect(home.events, isEmpty);
+    final row = home.proposals.firstWhere((p) => p.id == proposalId);
+    expect(row.state, ProposalStates.sent);
+    expect(row.title, 'Team dinner $run');
+    expect(row.total, '2029.50');
+
+    // Reading it: lines, totals, the event, the terms, the PDF.
+    var proposal = right(await portal.proposal(tenant, proposalId));
+    expect(proposal.lines.map((l) => l.kind),
+        [ProposalLineKinds.space, ProposalLineKinds.custom, ProposalLineKinds.discount]);
+    expect(proposal.subtotal, '1750.00');
+    expect(proposal.discountTotal, '100.00');
+    expect(proposal.taxTotal, '379.50');
+    expect(proposal.event!.space, 'Proposal hall $run');
+    expect(proposal.event!.startsOn, date);
+    expect(proposal.event!.guestsEstimate, 20);
+    expect(proposal.terms, contains('Terms of the live test $run.'));
+    expect(proposal.canAccept, isTrue);
+    expect(proposal.canDecline, isTrue);
+    expect(proposal.schedule, isNotEmpty, reason: "the tenant's default payment terms");
+    expect(proposal.pdfSha256, matches(RegExp(r'^[0-9a-f]{64}$')));
+    final pdf = right(await portal.proposalPdf(tenant, proposalId));
+    expect(String.fromCharCodes(pdf.take(4)), '%PDF', reason: 'the PDF, fetched with the portal token');
+
+    // Signing a document other than the one shown is refused.
+    final changed =
+        left(await portal.acceptProposal(tenant, proposalId, signerName: 'Prospect $run', documentSha256: '0' * 64))
+            as ApiFailure;
+    expect(changed.status, 409);
+    expect(changed.code, 'proposal_changed');
+
+    // Accept and sign, as the screen does: the cubit sends the hash shown,
+    // and the list of businesses follows the platform until it says client.
+    final upgrades = ClientUpgrades();
+    final list = MyBusinessesCubit(GetMyBusinessesUseCase(businesses), upgrades: upgrades.stream, pollTimes: 30);
+    final cubit = ProposalCubit(
+      ref: ProposalRef(tenant, proposalId),
+      prospect: true,
+      getProposal: GetProposalUseCase(portal),
+      acceptProposal: AcceptProposalUseCase(portal),
+      declineProposal: DeclineProposalUseCase(portal),
+      getPdf: GetProposalPdfUseCase(portal),
+      upgrades: upgrades,
+    );
+    await cubit.load();
+    await cubit.accept('Prospect $run');
+    expect(cubit.state.effect, isA<ProposalAcceptedEffect>(), reason: '${cubit.state.effect}');
+    expect(cubit.state.becameClient, isTrue);
+    proposal = cubit.state.proposal!;
+    expect(proposal.state, ProposalStates.accepted);
+    expect(proposal.acceptance!.signerName, 'Prospect $run');
+    expect(proposal.acceptance!.via, AcceptanceVia.portal);
+    expect(proposal.canAccept, isFalse);
+    expect(proposal.hasSignedPdf, isTrue, reason: 'the signed PDF is ready in the accept response (§11.2)');
+    await cubit.close();
+
+    final again = left(await portal.declineProposal(tenant, proposalId)) as ApiFailure;
+    expect(again.status, 409);
+    expect(again.code, 'proposal_closed');
+
+    // The signed copy.
+    final signed = right(await portal.proposalPdf(tenant, proposalId, signed: true));
+    expect(String.fromCharCodes(signed.take(4)), '%PDF');
+
+    // A client now: the platform's link follows by webhook.
+    await until('the link to say client', () async {
+      final mine = list.state.links.where((l) => l.tenant == tenant).firstOrNull;
+      return mine?.level == LinkLevel.client ? mine : null;
+    });
+    await list.close();
+
+    // The CRM says so, and the event is theirs: the space, on the date,
+    // confirmed.
+    tokens.clear();
+    home = right(await GetPortalHomeUseCase(portal)(tenant));
+    expect(home.me.relationship, Relationships.client);
+    expect(home.proposals.firstWhere((p) => p.id == proposalId).state, ProposalStates.accepted);
+    final booking = (await crm.call('GET', '/proposals/$proposalId'))['data']['booking'];
+    expect(booking, isNotNull);
+    expect(booking['state'], 'confirmed');
+    // The proposal held a date, so its payment plan became the event's
+    // charges (§11.3 point 10): one per line of the schedule it showed.
+    final staffCharges =
+        ((await crm.call('GET', '/events/${booking['id']}/charges'))['data']['charges'] as List).cast<Map>();
+    expect(staffCharges.map((c) => double.parse('${c['amount']}')),
+        proposal.schedule.map((line) => double.parse(line.amount)));
+    final event = home.events.firstWhere((e) => e.id == '${booking['id']}');
+    expect(event.resourceName, 'Proposal hall $run');
+    expect(event.state, 'confirmed');
+  }, skip: skip, timeout: const Timeout(Duration(minutes: 4)));
 }

@@ -207,7 +207,7 @@ abstract class AppLocalizations {
   /// No description provided for @errorNotAClient.
   ///
   /// In en, this message translates to:
-  /// **'This business has not opened its portal to you.'**
+  /// **'Available once you are a client of this business.'**
   String get errorNotAClient;
 
   /// No description provided for @errorInvitationExpired.
@@ -2087,6 +2087,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payments are not available right now.'**
   String get errorPaymentsUnavailable;
+
+  /// No description provided for @homeNothingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get homeNothingYet;
+
+  /// No description provided for @prospectIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Here you can read and answer the proposals {business} sends you. Once you accept one, your event appears here too.'**
+  String prospectIntro(String business);
+
+  /// No description provided for @levelProspect.
+  ///
+  /// In en, this message translates to:
+  /// **'Read and answer the proposals {business} sends you.'**
+  String levelProspect(String business);
+
+  /// No description provided for @proposalsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposals'**
+  String get proposalsTitle;
+
+  /// No description provided for @proposalsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'{business} has not sent you a proposal yet.'**
+  String proposalsNone(String business);
+
+  /// No description provided for @proposalStateSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for you'**
+  String get proposalStateSent;
+
+  /// No description provided for @proposalStateAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted'**
+  String get proposalStateAccepted;
+
+  /// No description provided for @proposalStateDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get proposalStateDeclined;
+
+  /// No description provided for @proposalStateExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get proposalStateExpired;
+
+  /// No description provided for @proposalNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'{number} · version {version}'**
+  String proposalNumber(String number, int version);
+
+  /// No description provided for @proposalValidUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Valid until {date}'**
+  String proposalValidUntil(String date);
+
+  /// No description provided for @proposalAcceptedOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted on {date}'**
+  String proposalAcceptedOn(String date);
+
+  /// No description provided for @proposalMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This proposal is no longer available. {business} may have replaced it with a new version.'**
+  String proposalMissing(String business);
+
+  /// No description provided for @proposalAnswerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the proposal and its terms, then accept and sign it, or decline it.'**
+  String get proposalAnswerHint;
+
+  /// No description provided for @proposalEventTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your event'**
+  String get proposalEventTitle;
+
+  /// No description provided for @proposalGuests.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 guest (estimate)} other{{count} guests (estimate)}}'**
+  String proposalGuests(int count);
+
+  /// No description provided for @proposalLinesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What is included'**
+  String get proposalLinesTitle;
+
+  /// No description provided for @proposalLineQuantity.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} × {price}'**
+  String proposalLineQuantity(String quantity, String price);
+
+  /// No description provided for @proposalSubtotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get proposalSubtotal;
+
+  /// No description provided for @proposalDiscount.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get proposalDiscount;
+
+  /// No description provided for @proposalTax.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax ({rate}%)'**
+  String proposalTax(String rate);
+
+  /// No description provided for @proposalTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get proposalTotal;
+
+  /// No description provided for @proposalScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment schedule'**
+  String get proposalScheduleTitle;
+
+  /// No description provided for @proposalTermsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms and conditions'**
+  String get proposalTermsTitle;
+
+  /// No description provided for @proposalOpenPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the PDF'**
+  String get proposalOpenPdf;
+
+  /// No description provided for @proposalOpenSignedPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the signed copy'**
+  String get proposalOpenSignedPdf;
+
+  /// No description provided for @proposalPdfNotOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'The PDF was downloaded, but nothing on this device could open it.'**
+  String get proposalPdfNotOpened;
+
+  /// No description provided for @proposalAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept and sign'**
+  String get proposalAccept;
+
+  /// No description provided for @proposalDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get proposalDecline;
+
+  /// No description provided for @proposalAcceptIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'By signing, you accept this proposal and its terms. {business} keeps a record of your name, the date and time, and the document you were shown.'**
+  String proposalAcceptIntro(String business);
+
+  /// No description provided for @proposalSignerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Your full name'**
+  String get proposalSignerName;
+
+  /// No description provided for @proposalAgree.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read and accept this proposal and its terms'**
+  String get proposalAgree;
+
+  /// No description provided for @proposalFingerprint.
+  ///
+  /// In en, this message translates to:
+  /// **'Document fingerprint (SHA-256): {hash}'**
+  String proposalFingerprint(String hash);
+
+  /// No description provided for @proposalNoDocument.
+  ///
+  /// In en, this message translates to:
+  /// **'The document is not ready yet. Try again in a moment.'**
+  String get proposalNoDocument;
+
+  /// No description provided for @proposalAcceptedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposal accepted and signed.'**
+  String get proposalAcceptedToast;
+
+  /// No description provided for @proposalNowClient.
+  ///
+  /// In en, this message translates to:
+  /// **'You are now a client of {business}. Your event is in your portal.'**
+  String proposalNowClient(String business);
+
+  /// No description provided for @proposalGoToPortal.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to your portal'**
+  String get proposalGoToPortal;
+
+  /// No description provided for @proposalDeclineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline this proposal'**
+  String get proposalDeclineTitle;
+
+  /// No description provided for @proposalDeclineIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'{business} is told that you declined. You can tell them why, if you like.'**
+  String proposalDeclineIntro(String business);
+
+  /// No description provided for @proposalDeclineReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason (optional)'**
+  String get proposalDeclineReason;
+
+  /// No description provided for @proposalDeclineConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline the proposal'**
+  String get proposalDeclineConfirm;
+
+  /// No description provided for @proposalDeclinedToast.
+  ///
+  /// In en, this message translates to:
+  /// **'Proposal declined.'**
+  String get proposalDeclinedToast;
+
+  /// No description provided for @proposalSignedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted and signed by {name} on {date}.'**
+  String proposalSignedBy(String name, String date);
+
+  /// No description provided for @proposalRecordedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accepted on {date}, recorded by {business}.'**
+  String proposalRecordedBy(String business, String date);
+
+  /// No description provided for @proposalDeclinedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You declined this proposal.'**
+  String get proposalDeclinedNote;
+
+  /// No description provided for @proposalDeclineReasonNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reason: {reason}'**
+  String proposalDeclineReasonNote(String reason);
+
+  /// No description provided for @proposalExpiredNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This proposal has expired. Ask {business} for a new one.'**
+  String proposalExpiredNote(String business);
+
+  /// No description provided for @errorProposalChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'This proposal changed since you opened it. It was reloaded: read it again before signing.'**
+  String get errorProposalChanged;
+
+  /// No description provided for @errorProposalExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This proposal has expired, so it can no longer be accepted. Ask the business for a new one.'**
+  String get errorProposalExpired;
+
+  /// No description provided for @errorProposalClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This proposal is no longer open: it was withdrawn, accepted or declined in the meantime.'**
+  String get errorProposalClosed;
+
+  /// No description provided for @errorDateTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'The date is no longer available; the business has been told. Nothing was signed.'**
+  String get errorDateTaken;
 }
 
 class _AppLocalizationsDelegate

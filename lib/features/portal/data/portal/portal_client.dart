@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 import '../../../../core/network/api_exception.dart';
@@ -38,21 +40,40 @@ class PortalClient {
 
   Future<dynamic> delete(String tenant, String path) => _send(tenant, 'DELETE', path);
 
-  Future<dynamic> _send(String tenant, String method, String path, {Object? body}) async {
+  /// A file the CRM streams (a proposal's PDF), as bytes, with the same
+  /// token and retry as every other call.
+  Future<List<int>> getBytes(String tenant, String path) async =>
+      (await _send(tenant, 'GET', path, bytes: true)) as List<int>;
+
+  Future<dynamic> _send(String tenant, String method, String path, {Object? body, bool bytes = false}) async {
     var access = await _access(tenant);
     try {
-      return await _call(access, method, path, body);
+      return await _call(access, method, path, body, bytes);
     } on DioException catch (e) {
-      if (e.response?.statusCode != 401) throw ApiException.fromDio(e);
+      if (e.response?.statusCode != 401) throw ApiException.fromDio(_readableError(e));
     }
 
     _tokens.invalidate(tenant, access.token);
     access = await _access(tenant);
     try {
-      return await _call(access, method, path, body);
+      return await _call(access, method, path, body, bytes);
     } on DioException catch (e) {
-      throw ApiException.fromDio(e);
+      throw ApiException.fromDio(_readableError(e));
     }
+  }
+
+  /// A refused file download carries its JSON error as bytes: decoded, so
+  /// the refusal reads like any other.
+  static DioException _readableError(DioException e) {
+    final response = e.response;
+    final data = response?.data;
+    if (response == null || data is! List<int>) return e;
+    try {
+      response.data = jsonDecode(utf8.decode(data));
+    } catch (_) {
+      response.data = null;
+    }
+    return e;
   }
 
   Future<PortalAccess> _access(String tenant) async {
@@ -63,20 +84,21 @@ class PortalClient {
     }
   }
 
-  Future<dynamic> _call(PortalAccess access, String method, String path, Object? body) async {
+  Future<dynamic> _call(PortalAccess access, String method, String path, Object? body, bool bytes) async {
     final response = await _dio.request<dynamic>(
       '${access.apiBaseUrl}$path',
       data: body,
       queryParameters: tenantInQuery ? {'tenant': access.tenant} : null,
       options: Options(
         method: method,
+        responseType: bytes ? ResponseType.bytes : null,
         headers: {
           'Authorization': 'Bearer ${access.token}',
-          'Accept': 'application/json',
+          'Accept': bytes ? 'application/pdf, application/json' : 'application/json',
           'Accept-Language': _localeTag(),
         },
       ),
     );
-    return unwrapEnvelope(response.data);
+    return bytes ? response.data as List<int> : unwrapEnvelope(response.data);
   }
 }

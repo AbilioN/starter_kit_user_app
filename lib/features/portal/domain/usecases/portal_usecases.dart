@@ -6,6 +6,7 @@ import '../../../../core/usecases/usecase.dart';
 import '../../../floor_plan/domain/entities/element_type.dart';
 import '../../../floor_plan/domain/entities/plan_document.dart';
 import '../entities/portal_entities.dart';
+import '../entities/proposal_entities.dart';
 import '../repositories/portal_repository.dart';
 
 /// The business's home: who the client is, the sections the server describes
@@ -15,12 +16,18 @@ class PortalHome extends Equatable {
   final List<HomeSection> sections;
   final List<PortalEvent> events;
 
-  const PortalHome({required this.me, required this.sections, required this.events});
+  /// Read only when the server lists a proposals section.
+  final List<ProposalSummary> proposals;
+
+  const PortalHome({required this.me, required this.sections, required this.events, this.proposals = const []});
 
   @override
-  List<Object?> get props => [me, sections, events];
+  List<Object?> get props => [me, sections, events, proposals];
 }
 
+/// `GET /me`, `/home`, and what the sections need: `/events` for a client,
+/// `/proposals` when the server lists them. A prospect (root docs/32 §5.1)
+/// is never asked for events: the CRM would refuse them (`not_a_client`).
 class GetPortalHomeUseCase implements UseCase<PortalHome, String> {
   final PortalRepository repository;
 
@@ -28,20 +35,25 @@ class GetPortalHomeUseCase implements UseCase<PortalHome, String> {
 
   @override
   Future<Either<Failure, PortalHome>> call(String tenant) async {
-    // The first call mints the portal token; the other two reuse it.
+    // The first call mints the portal token; the others reuse it.
     final meResult = await repository.me(tenant);
     return meResult.fold<Future<Either<Failure, PortalHome>>>((failure) async => Left(failure), (me) async {
       final homeFuture = repository.home(tenant);
-      final eventsFuture = repository.events(tenant);
+      final eventsFuture = me.isProspect ? null : repository.events(tenant);
       final home = await homeFuture;
-      final events = await eventsFuture;
-      return home.fold(
-        (failure) => Left(failure),
-        (sections) => events.fold(
+      return home.fold<Future<Either<Failure, PortalHome>>>((failure) async => Left(failure), (sections) async {
+        final proposals = sections.any((s) => s.type == HomeSection.proposals)
+            ? await repository.proposals(tenant)
+            : const Right<Failure, List<ProposalSummary>>([]);
+        final events = eventsFuture == null ? const Right<Failure, List<PortalEvent>>([]) : await eventsFuture;
+        return events.fold(
           (failure) => Left(failure),
-          (rows) => Right(PortalHome(me: me, sections: sections, events: rows)),
-        ),
-      );
+          (rows) => proposals.fold(
+            (failure) => Left(failure),
+            (offers) => Right(PortalHome(me: me, sections: sections, events: rows, proposals: offers)),
+          ),
+        );
+      });
     });
   }
 }

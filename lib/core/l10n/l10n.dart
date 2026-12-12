@@ -68,6 +68,14 @@ String failureText(AppLocalizations l10n, Failure failure) {
         return l10n.errorChargeClosed;
       case 'payments_unavailable':
         return l10n.errorPaymentsUnavailable;
+      case 'proposal_changed':
+        return l10n.errorProposalChanged;
+      case 'proposal_expired':
+        return l10n.errorProposalExpired;
+      case 'proposal_closed':
+        return l10n.errorProposalClosed;
+      case 'date_taken':
+        return l10n.errorDateTaken;
     }
     if (failure.message.isNotEmpty) return failure.message;
     if (failure.fieldErrors.isNotEmpty) return failure.fieldErrors.values.first;

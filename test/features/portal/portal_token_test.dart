@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_kit/core/network/api_exception.dart';
@@ -187,6 +189,25 @@ void main() {
       expect(body, {'name': 'Ana'});
       expect(mints, 2);
       expect(crm.requests.map(bearerOf), ['P1', 'P2']);
+    });
+
+    test('a file comes back as bytes, with the portal token (root docs/32 §5.2)', () async {
+      crm.handler = (request) async => FakeReply(200, Uint8List.fromList([37, 80, 68, 70]));
+      final bytes = await build().getBytes('acme', '/proposals/pr1/pdf');
+      expect(bytes, [37, 80, 68, 70]);
+      final request = crm.requests.single;
+      expect(request.uri.toString(), 'http://crm.test/api/portal/v1/proposals/pr1/pdf?tenant=acme');
+      expect(request.headers['Authorization'], 'Bearer P1');
+      expect(request.headers['Accept'], contains('application/pdf'));
+    });
+
+    test('a refused file download still reads its JSON error', () async {
+      crm.handler = (_) async => const FakeReply(403, {'message': 'Not a client.', 'code': 'not_a_client'});
+      await expectLater(
+        build().getBytes('acme', '/proposals/pr1/signed-pdf'),
+        throwsA(
+            isA<ApiException>().having((e) => e.status, 'status', 403).having((e) => e.code, 'code', 'not_a_client')),
+      );
     });
 
     test('a second 401 is given up on, not looped', () async {

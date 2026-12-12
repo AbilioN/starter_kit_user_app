@@ -5,9 +5,11 @@ import '../../../floor_plan/domain/entities/plan_document.dart';
 import '../../domain/entities/menu_entities.dart';
 import '../../domain/entities/payment_entities.dart';
 import '../../domain/entities/portal_entities.dart';
+import '../../domain/entities/proposal_entities.dart';
 import '../models/menu_models.dart';
 import '../models/payment_models.dart';
 import '../models/portal_models.dart';
+import '../models/proposal_models.dart';
 import '../portal/portal_client.dart';
 
 /// The portal API's endpoints (root docs/29 §5.7). A change answers with the
@@ -101,6 +103,26 @@ class PortalRemoteDataSource {
         '/events/${_seg(eventId)}/charges/${_seg(chargeId)}/pay',
         {'simulate': succeed ? 'succeed' : 'decline'},
       ));
+
+  Future<List<ProposalSummary>> proposals(String tenant) async =>
+      ProposalModels.listFromJson(await _client.get(tenant, '/proposals'));
+
+  Future<ProposalDetail> proposal(String tenant, String proposalId) async =>
+      ProposalModels.detailFromJson(await _client.get(tenant, '/proposals/${_seg(proposalId)}'));
+
+  Future<ProposalAccepted> acceptProposal(String tenant, String proposalId, String signerName, String? sha) async =>
+      ProposalModels.acceptedFromJson(await _client.post(
+        tenant,
+        '/proposals/${_seg(proposalId)}/accept',
+        ProposalModels.acceptBody(signerName: signerName, documentSha256: sha),
+      ));
+
+  Future<ProposalDetail> declineProposal(String tenant, String proposalId, String? reason) async =>
+      ProposalModels.detailFromJson(
+          await _client.post(tenant, '/proposals/${_seg(proposalId)}/decline', ProposalModels.declineBody(reason)));
+
+  Future<List<int>> proposalPdf(String tenant, String proposalId, bool signed) =>
+      _client.getBytes(tenant, '/proposals/${_seg(proposalId)}/${signed ? 'signed-pdf' : 'pdf'}');
 
   Future<EventDetail> _detailOrReload(String tenant, String eventId, dynamic body) async {
     if (EventDetailModel.looksLikeDetail(body)) return EventDetailModel.fromJson(body);

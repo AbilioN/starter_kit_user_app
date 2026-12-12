@@ -62,7 +62,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get errorNotAClient =>
-      'Cette entreprise ne vous a pas encore ouvert son portail.';
+      'Disponible une fois que vous êtes client de cette entreprise.';
 
   @override
   String get errorInvitationExpired =>
@@ -1192,4 +1192,207 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get errorPaymentsUnavailable =>
       'Les paiements ne sont pas disponibles pour le moment.';
+
+  @override
+  String get homeNothingYet => 'Rien pour l\'instant.';
+
+  @override
+  String prospectIntro(String business) {
+    return 'Ici, vous pouvez lire les propositions que $business vous envoie et y répondre. Dès que vous en acceptez une, votre événement apparaît aussi ici.';
+  }
+
+  @override
+  String levelProspect(String business) {
+    return 'Lisez les propositions que $business vous envoie et répondez-y.';
+  }
+
+  @override
+  String get proposalsTitle => 'Propositions';
+
+  @override
+  String proposalsNone(String business) {
+    return '$business ne vous a encore envoyé aucune proposition.';
+  }
+
+  @override
+  String get proposalStateSent => 'En attente de votre réponse';
+
+  @override
+  String get proposalStateAccepted => 'Acceptée';
+
+  @override
+  String get proposalStateDeclined => 'Refusée';
+
+  @override
+  String get proposalStateExpired => 'Expirée';
+
+  @override
+  String proposalNumber(String number, int version) {
+    return '$number · version $version';
+  }
+
+  @override
+  String proposalValidUntil(String date) {
+    return 'Valable jusqu\'au $date';
+  }
+
+  @override
+  String proposalAcceptedOn(String date) {
+    return 'Acceptée le $date';
+  }
+
+  @override
+  String proposalMissing(String business) {
+    return 'Cette proposition n\'est plus disponible. $business l\'a peut-être remplacée par une nouvelle version.';
+  }
+
+  @override
+  String get proposalAnswerHint =>
+      'Lisez la proposition et ses conditions, puis acceptez-la et signez-la, ou refusez-la.';
+
+  @override
+  String get proposalEventTitle => 'Votre événement';
+
+  @override
+  String proposalGuests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invités (estimation)',
+      one: '1 invité (estimation)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get proposalLinesTitle => 'Ce qui est inclus';
+
+  @override
+  String proposalLineQuantity(String quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String get proposalSubtotal => 'Sous-total';
+
+  @override
+  String get proposalDiscount => 'Remise';
+
+  @override
+  String proposalTax(String rate) {
+    return 'Taxes ($rate %)';
+  }
+
+  @override
+  String get proposalTotal => 'Total';
+
+  @override
+  String get proposalScheduleTitle => 'Échéancier';
+
+  @override
+  String get proposalTermsTitle => 'Conditions générales';
+
+  @override
+  String get proposalOpenPdf => 'Ouvrir le PDF';
+
+  @override
+  String get proposalOpenSignedPdf => 'Ouvrir la copie signée';
+
+  @override
+  String get proposalPdfNotOpened =>
+      'Le PDF a été téléchargé, mais aucune application de cet appareil n\'a pu l\'ouvrir.';
+
+  @override
+  String get proposalAccept => 'Accepter et signer';
+
+  @override
+  String get proposalDecline => 'Refuser';
+
+  @override
+  String proposalAcceptIntro(String business) {
+    return 'En signant, vous acceptez cette proposition et ses conditions. $business conserve une trace de votre nom, de la date et de l\'heure, et du document qui vous a été présenté.';
+  }
+
+  @override
+  String get proposalSignerName => 'Votre nom complet';
+
+  @override
+  String get proposalAgree =>
+      'J\'ai lu et j\'accepte cette proposition et ses conditions';
+
+  @override
+  String proposalFingerprint(String hash) {
+    return 'Empreinte du document (SHA-256) : $hash';
+  }
+
+  @override
+  String get proposalNoDocument =>
+      'Le document n\'est pas encore prêt. Réessayez dans un instant.';
+
+  @override
+  String get proposalAcceptedToast => 'Proposition acceptée et signée.';
+
+  @override
+  String proposalNowClient(String business) {
+    return 'Vous êtes maintenant client de $business. Votre événement est dans votre portail.';
+  }
+
+  @override
+  String get proposalGoToPortal => 'Aller à votre portail';
+
+  @override
+  String get proposalDeclineTitle => 'Refuser cette proposition';
+
+  @override
+  String proposalDeclineIntro(String business) {
+    return '$business sera informé de votre refus. Vous pouvez lui en indiquer la raison si vous le souhaitez.';
+  }
+
+  @override
+  String get proposalDeclineReason => 'Motif (facultatif)';
+
+  @override
+  String get proposalDeclineConfirm => 'Refuser la proposition';
+
+  @override
+  String get proposalDeclinedToast => 'Proposition refusée.';
+
+  @override
+  String proposalSignedBy(String name, String date) {
+    return 'Acceptée et signée par $name le $date.';
+  }
+
+  @override
+  String proposalRecordedBy(String business, String date) {
+    return 'Acceptée le $date, enregistrée par $business.';
+  }
+
+  @override
+  String get proposalDeclinedNote => 'Vous avez refusé cette proposition.';
+
+  @override
+  String proposalDeclineReasonNote(String reason) {
+    return 'Votre motif : $reason';
+  }
+
+  @override
+  String proposalExpiredNote(String business) {
+    return 'Cette proposition a expiré. Demandez-en une nouvelle à $business.';
+  }
+
+  @override
+  String get errorProposalChanged =>
+      'Cette proposition a changé depuis que vous l\'avez ouverte. Elle a été rechargée : relisez-la avant de signer.';
+
+  @override
+  String get errorProposalExpired =>
+      'Cette proposition a expiré et ne peut plus être acceptée. Demandez-en une nouvelle à l\'entreprise.';
+
+  @override
+  String get errorProposalClosed =>
+      'Cette proposition n\'est plus ouverte : elle a été retirée, acceptée ou refusée entre-temps.';
+
+  @override
+  String get errorDateTaken =>
+      'La date n\'est plus disponible ; l\'entreprise a été prévenue. Rien n\'a été signé.';
 }

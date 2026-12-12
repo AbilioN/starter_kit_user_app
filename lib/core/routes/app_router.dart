@@ -20,6 +20,10 @@ import '../../features/directory/presentation/pages/directory_page.dart';
 import '../../features/portal/domain/entities/portal_entities.dart';
 import '../../features/portal/presentation/pages/business_portal_page.dart';
 import '../../features/portal/presentation/pages/event_page.dart';
+import '../../features/portal/presentation/pages/proposal_page.dart';
+import '../../features/portal/domain/entities/proposal_entities.dart';
+import '../../features/account/presentation/bloc/session_bloc.dart';
+import '../di/injection.dart';
 import '../l10n/l10n.dart';
 
 class AppRouter {
@@ -198,4 +202,29 @@ class AppRouter {
     String? primaryColor,
   }) =>
       _push(context, EventPage(tenant: tenant, event: event, businessName: businessName, primaryColor: primaryColor));
+
+  /// A proposal; its signature is prefilled with the account's name.
+  static Future<void> openProposal(
+    BuildContext context, {
+    required String tenant,
+    required ProposalSummary proposal,
+    required String businessName,
+    String? primaryColor,
+    bool prospect = false,
+    String? fallbackName,
+  }) {
+    final account = getIt.isRegistered<SessionBloc>() ? getIt<SessionBloc>().state.account : null;
+    final name = (account?.name.isNotEmpty ?? false) ? account!.name : fallbackName;
+    return _push(
+      context,
+      ProposalPage(
+        tenant: tenant,
+        proposal: proposal,
+        businessName: businessName,
+        primaryColor: primaryColor,
+        prospect: prospect,
+        signerName: name,
+      ),
+    );
+  }
 }

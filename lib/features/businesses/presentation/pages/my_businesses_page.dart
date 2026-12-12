@@ -15,7 +15,9 @@ String levelLabel(AppLocalizations l10n, LinkLevel level) => switch (level) {
     };
 
 /// The person's businesses with their level (root docs/29 §6.3): a business
-/// opens at `client`; `interested` reads "Request sent".
+/// opens at `client`, and at `interested` when the platform gives it a
+/// portal (a prospect's proposals, root docs/32 §5.1); `interested` reads
+/// "Request sent".
 ///
 /// Expects a [MyBusinessesCubit] above it (the hub provides one, so the tab
 /// keeps its list while the person moves between tabs).
@@ -89,7 +91,10 @@ class _LinkTile extends StatelessWidget {
       _ => scheme.surfaceContainerHighest,
     };
     return BusinessTile(
+      key: Key('business.${link.tenant}'),
       business: link.business,
+      // A prospect is told what they will find inside (root docs/32 §5.1).
+      note: link.level == LinkLevel.interested && link.opens ? l10n.levelProspect(link.business.name) : null,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -102,7 +107,11 @@ class _LinkTile extends StatelessWidget {
         ],
       ),
       onTap: link.opens
-          ? () => AppRouter.openBusinessPortal(context, link)
+          ? () async {
+              await AppRouter.openBusinessPortal(context, link);
+              // A proposal accepted inside may have made the person a client.
+              if (context.mounted) context.read<MyBusinessesCubit>().load();
+            }
           : () => AppRouter.openBusiness(context, link.tenant, known: link.business),
     );
   }

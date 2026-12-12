@@ -29,12 +29,16 @@ import '../../features/portal/domain/repositories/portal_repository.dart';
 import '../../features/portal/domain/usecases/menu_usecases.dart';
 import '../../features/portal/domain/usecases/payment_usecases.dart';
 import '../../features/portal/domain/usecases/portal_usecases.dart';
+import '../../features/portal/domain/usecases/proposal_usecases.dart';
 import '../../features/portal/presentation/bloc/business_home_cubit.dart';
 import '../../features/portal/presentation/bloc/event_bloc.dart';
 import '../../features/portal/presentation/bloc/menu_cubit.dart';
 import '../../features/portal/presentation/bloc/payments_cubit.dart';
 import '../../features/portal/presentation/bloc/plan_edit_cubit.dart';
+import '../../features/portal/presentation/bloc/proposal_cubit.dart';
 import '../config/platform_config.dart';
+import '../events/client_upgrades.dart';
+import '../files/document_opener.dart';
 import '../locale/locale_controller.dart';
 import '../network/platform_client.dart';
 import '../session/session_manager.dart';
@@ -77,6 +81,8 @@ void configurePortalDependencies(GetIt getIt) {
         localeTag: () => getIt<LocaleController>().languageTag,
       ));
   getIt.registerLazySingleton<PendingInvitation>(() => PendingInvitation());
+  getIt.registerLazySingleton<ClientUpgrades>(() => ClientUpgrades());
+  getIt.registerLazySingleton<DocumentOpener>(() => DocumentOpener());
 
   // Data sources
   getIt.registerLazySingleton(() => AccountRemoteDataSource(getIt<PlatformApiClient>(), getIt<SessionManager>()));
@@ -131,7 +137,11 @@ void configurePortalDependencies(GetIt getIt) {
     ..registerLazySingleton(() => SubmitEventMenuUseCase(getIt()))
     ..registerLazySingleton(() => SetGuestDishUseCase(getIt()))
     ..registerLazySingleton(() => GetEventChargesUseCase(getIt()))
-    ..registerLazySingleton(() => SimulatePaymentUseCase(getIt()));
+    ..registerLazySingleton(() => SimulatePaymentUseCase(getIt()))
+    ..registerLazySingleton(() => GetProposalUseCase(getIt()))
+    ..registerLazySingleton(() => AcceptProposalUseCase(getIt()))
+    ..registerLazySingleton(() => DeclineProposalUseCase(getIt()))
+    ..registerLazySingleton(() => GetProposalPdfUseCase(getIt()));
 
   // Blocs. The session is one for the whole app; every screen's own state
   // is a factory, so it starts fresh each time the screen opens.
@@ -152,10 +162,10 @@ void configurePortalDependencies(GetIt getIt) {
       ));
   getIt.registerFactory(() => DirectoryBloc(getIt()));
   getIt.registerFactory(() => BusinessCubit(getBusiness: getIt(), sendInquiry: getIt()));
-  getIt.registerFactory(() => MyBusinessesCubit(getIt()));
+  getIt.registerFactory(() => MyBusinessesCubit(getIt(), upgrades: getIt<ClientUpgrades>().stream));
   getIt.registerFactory(() => InvitationCubit(getInvitation: getIt(), acceptInvitation: getIt()));
   getIt.registerFactoryParam<BusinessHomeCubit, String, void>(
-    (tenant, _) => BusinessHomeCubit(getHome: getIt(), tenant: tenant),
+    (tenant, _) => BusinessHomeCubit(getHome: getIt(), tenant: tenant, upgrades: getIt<ClientUpgrades>().stream),
   );
   getIt.registerFactoryParam<EventBloc, EventRef, void>((ref, _) => EventBloc(
         ref: ref,
@@ -176,6 +186,16 @@ void configurePortalDependencies(GetIt getIt) {
   getIt.registerFactoryParam<PaymentsCubit, EventRef, void>(
     (ref, _) => PaymentsCubit(ref: ref, getCharges: getIt(), simulatePayment: getIt()),
   );
+  // param2: the person is a prospect of the business.
+  getIt.registerFactoryParam<ProposalCubit, ProposalRef, bool>((ref, prospect) => ProposalCubit(
+        ref: ref,
+        prospect: prospect,
+        getProposal: getIt(),
+        acceptProposal: getIt(),
+        declineProposal: getIt(),
+        getPdf: getIt(),
+        upgrades: getIt<ClientUpgrades>(),
+      ));
   getIt.registerFactoryParam<PlanEditCubit, String, void>(
     (tenant, _) => PlanEditCubit(getElementTypes: getIt(), tenant: tenant),
   );

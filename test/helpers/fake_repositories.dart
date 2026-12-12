@@ -9,9 +9,11 @@ import 'package:starter_kit/features/floor_plan/domain/entities/plan_document.da
 import 'package:starter_kit/features/portal/data/models/menu_models.dart';
 import 'package:starter_kit/features/portal/data/models/payment_models.dart';
 import 'package:starter_kit/features/portal/data/models/portal_models.dart';
+import 'package:starter_kit/features/portal/data/models/proposal_models.dart';
 import 'package:starter_kit/features/portal/domain/entities/menu_entities.dart';
 import 'package:starter_kit/features/portal/domain/entities/payment_entities.dart';
 import 'package:starter_kit/features/portal/domain/entities/portal_entities.dart';
+import 'package:starter_kit/features/portal/domain/entities/proposal_entities.dart';
 import 'package:starter_kit/features/portal/domain/repositories/portal_repository.dart';
 import 'package:starter_kit/features/portal/domain/services/menu_rules.dart';
 
@@ -106,19 +108,34 @@ class FakePortalRepository implements PortalRepository {
   final List<String> deleted = [];
   int _next = 100;
 
+  /// `prospect` or `client` (docs/32 §5.1); null as a server older than it.
+  String? relationship;
+
+  /// What `/home` lists; null: the events section.
+  List<HomeSection>? sections;
+  int eventListReads = 0;
+
   @override
-  Future<Either<Failure, PortalMe>> me(String tenant) async => const Right(PortalMe(
+  Future<Either<Failure, PortalMe>> me(String tenant) async => Right(PortalMe(
         name: 'Ana Lima',
         email: 'ana@example.test',
-        business: PortalBusiness(name: 'Acme Events', primaryColor: '#0EA5E9'),
+        business: const PortalBusiness(name: 'Acme Events', primaryColor: '#0EA5E9'),
+        relationship: relationship,
       ));
 
   @override
   Future<Either<Failure, List<HomeSection>>> home(String tenant) async =>
-      Right([HomeSection(type: HomeSection.events, title: 'Your events', count: eventList.length)]);
+      Right(sections ?? [HomeSection(type: HomeSection.events, title: 'Your events', count: eventList.length)]);
 
   @override
-  Future<Either<Failure, List<PortalEvent>>> events(String tenant) async => Right(eventList);
+  Future<Either<Failure, List<PortalEvent>>> events(String tenant) async {
+    eventListReads++;
+    // The CRM refuses a prospect everything but proposals (docs/32 §5.1).
+    if (relationship == Relationships.prospect) {
+      return const Left(ApiFailure('Not a client.', status: 403, code: 'not_a_client'));
+    }
+    return Right(eventList);
+  }
 
   int eventReads = 0;
 
@@ -309,6 +326,62 @@ class FakePortalRepository implements PortalRepository {
     );
     charges = charges.withCharge(paid, totals);
     return Right(PaymentResult(outcome: 'succeeded', charge: paid, totals: totals));
+  }
+
+  /// The business's proposals, kept as the CRM would (docs/32 §5.2).
+  List<ProposalSummary> proposalList = ProposalModels.listFromJson([proposalRow()]);
+  ProposalDetail proposalDetail = ProposalModels.detailFromJson(proposalJson());
+  int proposalReads = 0;
+  final List<(String, String?)> accepts = [];
+  final List<String?> declines = [];
+  final List<bool> pdfReads = [];
+
+  /// What reading the proposal answers instead (a withdrawn one is a 404).
+  Failure? proposalReadFailure;
+
+  /// Answered instead, once each, by the next proposal writes.
+  final List<Failure> proposalRefusals = [];
+
+  @override
+  Future<Either<Failure, List<ProposalSummary>>> proposals(String tenant) async => Right(proposalList);
+
+  @override
+  Future<Either<Failure, ProposalDetail>> proposal(String tenant, String proposalId) async {
+    proposalReads++;
+    await readGate?.future;
+    if (proposalReadFailure case final Failure failure) return Left(failure);
+    return Right(proposalDetail);
+  }
+
+  @override
+  Future<Either<Failure, ProposalAccepted>> acceptProposal(
+    String tenant,
+    String proposalId, {
+    required String signerName,
+    required String? documentSha256,
+  }) async {
+    accepts.add((signerName, documentSha256));
+    if (proposalRefusals.isNotEmpty) return Left(proposalRefusals.removeAt(0));
+    proposalDetail = ProposalModels.detailFromJson({
+      ...proposalJson(state: 'accepted'),
+      'acceptance': {'signer_name': signerName, 'via': 'portal', 'accepted_at': '2026-12-13T09:30:00Z'},
+    });
+    relationship = Relationships.client;
+    return Right(ProposalAccepted(proposal: proposalDetail, relationship: relationship));
+  }
+
+  @override
+  Future<Either<Failure, ProposalDetail>> declineProposal(String tenant, String proposalId, {String? reason}) async {
+    declines.add(reason);
+    if (proposalRefusals.isNotEmpty) return Left(proposalRefusals.removeAt(0));
+    proposalDetail = ProposalModels.detailFromJson({...proposalJson(state: 'declined'), 'decline_reason': reason});
+    return Right(proposalDetail);
+  }
+
+  @override
+  Future<Either<Failure, List<int>>> proposalPdf(String tenant, String proposalId, {bool signed = false}) async {
+    pdfReads.add(signed);
+    return const Right([37, 80, 68, 70]); // %PDF
   }
 
   @override

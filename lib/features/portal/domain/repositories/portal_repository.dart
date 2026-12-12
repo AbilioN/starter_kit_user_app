@@ -5,6 +5,7 @@ import '../../../floor_plan/domain/entities/element_type.dart';
 import '../../../floor_plan/domain/entities/plan_document.dart';
 import '../entities/menu_entities.dart';
 import '../entities/payment_entities.dart';
+import '../entities/proposal_entities.dart';
 import '../entities/portal_entities.dart';
 
 /// The CRM's portal API for one business (root docs/29 §5.7), reached with a
@@ -88,6 +89,27 @@ abstract class PortalRepository {
     String chargeId, {
     required bool succeed,
   });
+
+  /// The business's proposals to the person, newest first (root docs/32
+  /// §5.2). A prospect reaches these and `me` / `home` only.
+  Future<Either<Failure, List<ProposalSummary>>> proposals(String tenant);
+
+  Future<Either<Failure, ProposalDetail>> proposal(String tenant, String proposalId);
+
+  /// Accepting is signing: the name typed and the hash of the PDF shown.
+  /// 409 `proposal_closed`, `proposal_expired`, `proposal_changed`,
+  /// `date_taken`; 422.
+  Future<Either<Failure, ProposalAccepted>> acceptProposal(
+    String tenant,
+    String proposalId, {
+    required String signerName,
+    required String? documentSha256,
+  });
+
+  Future<Either<Failure, ProposalDetail>> declineProposal(String tenant, String proposalId, {String? reason});
+
+  /// The PDF the person reads (or, with [signed], the signed copy).
+  Future<Either<Failure, List<int>>> proposalPdf(String tenant, String proposalId, {bool signed = false});
 
   /// Forgets the portal tokens held for every business (on sign-out).
   void forgetTokens();

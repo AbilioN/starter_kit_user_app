@@ -332,3 +332,62 @@ Map<String, dynamic> chargeJson(
       'paid_via': paidVia,
       'reference': reference,
     };
+
+/// A proposal row of `GET /proposals` (root docs/32 §5.2).
+Map<String, dynamic> proposalRow({String id = 'pr1', String state = 'sent', int version = 1}) => {
+      'id': id,
+      'number': 'P-2026-0007',
+      'version': version,
+      'title': 'Wedding of Ana & Rui',
+      'state': state,
+      'total': '4305.00',
+      'currency': 'EUR',
+      'valid_until': '2027-01-15',
+      'sent_at': '2026-12-12T10:00:00Z',
+      'accepted_at': state == 'accepted' ? '2026-12-13T09:30:00Z' : null,
+    };
+
+/// `GET /proposals/{id}`: a space, a menu per guest, an extra and a
+/// discount, with tax; a deposit and a balance.
+Map<String, dynamic> proposalJson({String state = 'sent', bool canAccept = true, bool canDecline = true}) => {
+      ...proposalRow(state: state),
+      'lines': [
+        {'kind': 'space', 'description': 'Grand hall', 'quantity': '1.00', 'unit_price': '1500.00', 'total': '1500.00'},
+        {'kind': 'menu', 'description': 'Classic menu', 'quantity': '20.00', 'unit_price': '85.00', 'total': '1700.00'},
+        {'kind': 'extra', 'description': 'Gold chairs', 'quantity': '20.00', 'unit_price': '2.50', 'total': '50.00'},
+        {
+          'kind': 'discount',
+          'description': 'Winter discount',
+          'quantity': '1.00',
+          'unit_price': '-250.00',
+          'total': '-250.00'
+        },
+      ],
+      'subtotal': '3250.00',
+      'discount_total': '250.00',
+      'tax_rate': '23.00',
+      'tax_total': '690.00',
+      'event': {'space': 'Grand hall', 'starts_on': '2027-05-14', 'ends_on': '2027-05-14', 'guests_estimate': 20},
+      'schedule': [
+        {'description': 'Deposit', 'amount': '1291.50', 'due_on': '2026-12-20'},
+        {'description': 'Balance', 'amount': '3013.50', 'due_on': '2027-05-07'},
+      ],
+      'terms': 'The booking is confirmed by the deposit.\n\nCancellations within 30 days are not refunded.',
+      'pdf_url': 'http://crm.test/api/portal/v1/proposals/pr1/pdf',
+      'pdf_sha256': 'a3f1c2',
+      'signed_pdf_url': state == 'accepted' ? 'http://crm.test/api/portal/v1/proposals/pr1/signed-pdf' : null,
+      'acceptance': state == 'accepted'
+          ? {'signer_name': 'Ana Lima', 'via': 'portal', 'accepted_at': '2026-12-13T09:30:00Z'}
+          : null,
+      'can': {'accept': state == 'sent' && canAccept, 'decline': state == 'sent' && canDecline},
+      'decline_reason': state == 'declined' ? 'We chose another date.' : null,
+    };
+
+/// `GET /me` (root docs/29 §5.4).
+Map<String, dynamic> meJson() => {
+      'name': 'Ana Lima',
+      'email': 'ana@example.test',
+      'locale': 'en',
+      'contact': {'id': 'c1', 'name': 'Ana Lima'},
+      'business': {'name': 'Acme Events', 'logo_url': null, 'primary_color': '#0EA5E9'},
+    };

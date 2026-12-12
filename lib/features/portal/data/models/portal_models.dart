@@ -6,8 +6,8 @@ import '../../domain/entities/portal_entities.dart';
 /// JSON readers for the CRM portal API's shapes (root docs/29 §5.7).
 
 class PortalMeModel {
-  /// `{ name, email, locale, contact: { id, name }, business: { name,
-  /// logo_url, primary_color } }`.
+  /// `{ name, email, locale, relationship, contact: { id, name }, business:
+  /// { name, logo_url, primary_color } }`.
   static PortalMe fromJson(dynamic raw) {
     final json = asMap(raw, 'portal me');
     final contact = asMapOrNull(json['contact']) ?? const {};
@@ -19,6 +19,7 @@ class PortalMeModel {
       locale: readStringOrNull(json, 'locale'),
       contactId: readStringOrNull(contact, 'id'),
       contactName: readStringOrNull(contact, 'name'),
+      relationship: readStringOrNull(json, 'relationship'),
       business: PortalBusiness(
         name: readString(business, 'name'),
         logoUrl: logo == null ? null : PlatformConfig.rewriteLoopback(logo),

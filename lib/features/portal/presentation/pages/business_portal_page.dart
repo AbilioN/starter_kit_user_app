@@ -11,9 +11,11 @@ import '../../../businesses/domain/entities/business_link.dart';
 import '../../domain/entities/portal_entities.dart';
 import '../bloc/business_home_cubit.dart';
 import '../widgets/event_card.dart';
+import '../widgets/proposal_widgets.dart';
 
 /// Inside a business, branded with its colour and logo (root docs/29 §6.4):
-/// the sections the server describes, in its order.
+/// the sections the server describes, in its order. A prospect (root
+/// docs/32 §5.1) gets only theirs: the business's proposals.
 class BusinessPortalPage extends StatelessWidget {
   final BusinessLink link;
 
@@ -88,20 +90,59 @@ class BusinessPortalView extends StatelessWidget {
     }
 
     // Render the section types this app knows, in the server's order. With
-    // no sections at all the events are still shown: they are the portal.
-    final sections = home.sections.isEmpty
+    // no sections at all a client's events are still shown: they are the
+    // portal. A prospect (root docs/32 §5.1) sees only what the server
+    // lists, and with nothing listed, nothing yet.
+    final prospect = home.me.isProspect;
+    final sections = home.sections.isEmpty && !prospect
         ? [HomeSection(type: HomeSection.events, title: l10n.eventsTitle, count: home.events.length)]
         : home.sections;
-    final children = <Widget>[];
-    for (final section in sections) {
-      if (section.type != HomeSection.events) continue;
-      children.add(Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        child: Text(
-          section.title.isEmpty ? l10n.eventsTitle : section.title,
-          style: Theme.of(context).textTheme.titleLarge,
+    final primaryColor = me?.business.primaryColor ?? link.business.primaryColor;
+    final children = <Widget>[
+      if (prospect)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: Text(l10n.prospectIntro(businessName), key: const Key('home.prospectIntro')),
         ),
-      ));
+    ];
+    Widget heading(String title) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
+        );
+    // Whether any section this app knows was shown.
+    var shown = false;
+    for (final section in sections) {
+      if (section.type == HomeSection.proposals) {
+        shown = true;
+        children.add(heading(section.title.isEmpty ? l10n.proposalsTitle : section.title));
+        if (home.proposals.isEmpty) {
+          children.add(Padding(padding: const EdgeInsets.all(16), child: Text(l10n.proposalsNone(businessName))));
+        }
+        for (final proposal in home.proposals) {
+          children.add(Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: ProposalCard(
+              proposal: proposal,
+              onTap: () async {
+                await AppRouter.openProposal(
+                  context,
+                  tenant: link.tenant,
+                  proposal: proposal,
+                  businessName: businessName,
+                  primaryColor: primaryColor,
+                  prospect: prospect,
+                  fallbackName: me?.name,
+                );
+                if (context.mounted) context.read<BusinessHomeCubit>().load();
+              },
+            ),
+          ));
+        }
+        continue;
+      }
+      if (section.type != HomeSection.events) continue;
+      shown = true;
+      children.add(heading(section.title.isEmpty ? l10n.eventsTitle : section.title));
       if (home.events.isEmpty) {
         children.add(Padding(padding: const EdgeInsets.all(16), child: Text(l10n.portalEventsEmpty)));
       }
@@ -116,13 +157,19 @@ class BusinessPortalView extends StatelessWidget {
                 tenant: link.tenant,
                 event: event,
                 businessName: businessName,
-                primaryColor: me?.business.primaryColor ?? link.business.primaryColor,
+                primaryColor: primaryColor,
               );
               if (context.mounted) context.read<BusinessHomeCubit>().load();
             },
           ),
         ));
       }
+    }
+    if (!shown) {
+      children.add(Padding(
+        padding: const EdgeInsets.all(32),
+        child: Text(l10n.homeNothingYet, key: const Key('home.nothingYet'), textAlign: TextAlign.center),
+      ));
     }
     return ListView(physics: const AlwaysScrollableScrollPhysics(), children: children);
   }

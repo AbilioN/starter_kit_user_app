@@ -19,7 +19,7 @@ class PortalBusiness extends Equatable {
   List<Object?> get props => [name, logoUrl, primaryColor];
 }
 
-/// `GET /me`: who the client is in this business.
+/// `GET /me`: who the person is in this business.
 class PortalMe extends Equatable {
   final String name;
   final String email;
@@ -28,6 +28,10 @@ class PortalMe extends Equatable {
   final String? contactName;
   final PortalBusiness business;
 
+  /// `prospect` (proposals only) or `client` (root docs/32 §5.1). A server
+  /// older than docs/32 sends none: everyone it admits is a client.
+  final String? relationship;
+
   const PortalMe({
     required this.name,
     required this.email,
@@ -35,10 +39,13 @@ class PortalMe extends Equatable {
     this.contactId,
     this.contactName,
     required this.business,
+    this.relationship,
   });
 
+  bool get isProspect => relationship == 'prospect';
+
   @override
-  List<Object?> get props => [name, email, locale, contactId, contactName, business];
+  List<Object?> get props => [name, email, locale, contactId, contactName, business, relationship];
 }
 
 /// One section of the home screen, described by the server. Clients render
@@ -51,6 +58,9 @@ class HomeSection extends Equatable {
   const HomeSection({required this.type, required this.title, this.count});
 
   static const events = 'events';
+
+  /// The business's proposals (root docs/32 §5.1): a prospect's only one.
+  static const proposals = 'proposals';
 
   @override
   List<Object?> get props => [type, title, count];

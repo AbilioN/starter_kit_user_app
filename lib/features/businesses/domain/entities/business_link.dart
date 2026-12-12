@@ -24,7 +24,9 @@ enum LinkLevel {
       };
 }
 
-/// Where the business's portal API lives, given only at `client`.
+/// Where the business's portal API lives: given at `client`, and at
+/// `interested` once the business can show the person proposals (root
+/// docs/32 §5.1); never at `ended`.
 class PortalAddress extends Equatable {
   final String apiBaseUrl;
   final String tenant;
@@ -49,7 +51,9 @@ class BusinessLink extends Equatable {
     this.portal,
   });
 
-  bool get opens => level == LinkLevel.client;
+  /// A client's business opens; so does an interested one the platform
+  /// gives a portal to, in prospect mode (its proposals only).
+  bool get opens => level == LinkLevel.client || (level == LinkLevel.interested && portal != null);
 
   @override
   List<Object?> get props => [tenant, level, business, portal];

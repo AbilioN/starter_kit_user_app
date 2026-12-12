@@ -19,6 +19,24 @@ and pays one by **simulation**: no money moves, the person picks the outcome
 app never asks for card or bank data. The tab and the pay dialog both say
 so.
 
+**Proposals and prospects** (root `docs/32` §5.1, §8). A business where the
+person is only `interested` opens too once the platform gives its link a
+`portal`: the person is then a *prospect*, and the home shows only what the
+CRM lists for them, their proposals (or "Nothing here yet"); anything else
+says it is available once they are a client. A proposal shows its lines,
+totals, event, payment schedule and terms; "Open the PDF" downloads it with
+the portal token and hands it to the platform (`open_filex`: the system's
+PDF viewer on a phone, the default application on a desktop, a new tab on
+the web). "Accept and sign" asks for the full name (prefilled with the
+account's) and the box "I have read and accept this proposal and its
+terms", shows the document's SHA-256 and sends it back, so the person signs
+exactly what they were shown. When the acceptance makes them a client, the
+business's home reads itself again and the list of businesses polls the
+platform briefly until its link says `client` (the platform learns it by
+webhook). A refusal (`proposal_changed`, `proposal_expired`,
+`proposal_closed`, `date_taken`) is said in the app's words, and the
+buttons stay busy until the proposal has been read again.
+
 ## Backends and `--dart-define`s
 
 | Define | Default | What it is |

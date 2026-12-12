@@ -33,6 +33,13 @@ class FakeAdapter implements HttpClientAdapter {
   ) async {
     requests.add(options);
     final reply = await handler(options);
+    final body = reply.body;
+    if (body is Uint8List) {
+      // A file (a proposal's PDF), as the server streams it.
+      return ResponseBody.fromBytes(body, reply.status, headers: {
+        Headers.contentTypeHeader: ['application/pdf'],
+      });
+    }
     return ResponseBody.fromString(
       reply.body == null ? '' : jsonEncode(reply.body),
       reply.status,
