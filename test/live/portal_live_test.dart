@@ -148,6 +148,20 @@ String ymd(DateTime day) => '${day.year}-${day.month.toString().padLeft(2, '0')}
 void main() {
   final skip = env['E2E_LIVE'] == null ? 'set E2E_LIVE=1 to run against the live stack (e2e tenant)' : null;
 
+  // The test lists the e2e business under a throwaway name, in the same
+  // platform a person browses locally: take it out of the directory again,
+  // whatever the outcome (the backend's `php artisan e2e:unlist` does the
+  // same from a shell).
+  tearDownAll(() async {
+    if (skip != null) return;
+    try {
+      final crm = await Crm.owner();
+      await crm.call('PUT', '/public-profile', {'listed': false, 'name': 'E2E'});
+    } catch (_) {
+      // Best effort: the stack may be down; the next e2e reset unlists it too.
+    }
+  });
+
   test('a person becomes a client and uses the portal through the app\'s data layer', () async {
     // The app's wiring, as portal_injection.dart builds it.
     final store = InMemorySessionStore();
