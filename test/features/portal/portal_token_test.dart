@@ -153,6 +153,29 @@ void main() {
       expect(request.headers['Accept-Language'], 'fr');
     });
 
+    test('the language is read on every call: a switch in the app applies to the next one', () async {
+      var chosen = 'en';
+      final provider = PortalTokenProvider((tenant) async {
+        mints++;
+        return PortalAccess(
+          token: 'P$mints',
+          expiresAt: now.add(const Duration(minutes: 15)),
+          apiBaseUrl: 'http://crm.test/api/portal/v1',
+          tenant: tenant,
+        );
+      }, now: () => now);
+      final client = PortalClient(
+        dio: Dio()..httpClientAdapter = crm,
+        tokens: provider,
+        tenantInQuery: true,
+        localeTag: () => chosen,
+      );
+      await client.get('acme', '/events/ev1/menu');
+      chosen = 'pt';
+      await client.get('acme', '/events/ev1/menu');
+      expect(crm.requests.map((r) => r.headers['Accept-Language']), ['en', 'pt']);
+    });
+
     test('no ?tenant= when the flag is off (a real subdomain)', () async {
       await build(tenantInQuery: false).get('acme', '/me');
       expect(crm.requests.single.uri.toString(), 'http://crm.test/api/portal/v1/me');

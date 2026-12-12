@@ -3,11 +3,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/l10n.dart';
-import '../../../../core/locale/locale_controller.dart';
 import '../../../../core/routes/app_router.dart';
 import '../bloc/auth_form_cubit.dart';
 import '../bloc/session_bloc.dart';
 import '../widgets/account_form_fields.dart';
+import '../widgets/language_menu_button.dart';
+
+export '../widgets/language_menu_button.dart';
 
 /// The app's entry: the platform account (root docs/29 §6.1).
 ///
@@ -158,24 +160,6 @@ class _SignInViewState extends State<SignInView> {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Picks the app's language while signed out. Signed in, the account page
-/// changes the account's own `locale`, which the app then follows.
-class LanguageMenuButton extends StatelessWidget {
-  const LanguageMenuButton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return PopupMenuButton<String>(
-      icon: const Icon(Icons.translate),
-      tooltip: context.l10n.accountLanguage,
-      onSelected: (code) => getIt<LocaleController>().set(code),
-      itemBuilder: (_) => [
-        for (final entry in languageNames.entries) PopupMenuItem(value: entry.key, child: Text(entry.value)),
-      ],
     );
   }
 }

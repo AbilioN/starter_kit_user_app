@@ -7,6 +7,7 @@ import 'package:starter_kit/features/portal/domain/usecases/portal_usecases.dart
 import 'package:starter_kit/features/portal/presentation/bloc/event_bloc.dart';
 import 'package:starter_kit/features/portal/presentation/bloc/plan_edit_cubit.dart';
 import 'package:starter_kit/features/portal/presentation/pages/event_page.dart';
+import 'package:starter_kit/features/portal/presentation/widgets/menu_labels.dart';
 import 'package:starter_kit/features/portal/presentation/widgets/menu_tab.dart';
 
 import '../../helpers/app.dart';
@@ -28,6 +29,7 @@ void main() {
             BlocProvider(
                 create: (_) => PlanEditCubit(getElementTypes: GetElementTypesUseCase(repository), tenant: 'acme')),
             BlocProvider(create: (_) => menuCubit(repository)),
+            BlocProvider(create: (_) => paymentsCubit(repository)),
           ],
           child: EventView(event: EventDetailModel.fromJson(eventDetailJson()), businessName: 'Acme Events'),
         ),
@@ -311,5 +313,61 @@ void main() {
     expect(find.text('Contém: Mostarda, Ovos'), findsOneWidget);
     expect(find.text('Sem glúten'), findsOneWidget);
     expect(find.text('Enviar para Acme Events'), findsOneWidget);
+  });
+
+  testWidgets('a dish with photos shows the first; tapping it opens a gallery with the dish\'s name', (tester) async {
+    await openMenu(tester);
+
+    final thumb = find.byKey(const Key('dish.photo.o_veal'));
+    expect(thumb, findsOneWidget);
+    expect(find.byKey(const Key('dish.photo.o_soup')), findsNothing, reason: 'no photo, no thumbnail');
+    final image = tester.widget<Image>(find.descendant(of: thumb, matching: find.byType(Image)));
+    expect((image.image as NetworkImage).url, endsWith('/storage/dishes/veal-1.jpg'));
+
+    final picks = repository.menuSaves.length;
+    await tester.tap(thumb);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dish.gallery')), findsOneWidget);
+    expect(tester.widget<Text>(find.byKey(const Key('dish.gallery.name'))).data, 'Veal');
+    expect(tester.widget<Text>(find.byKey(const Key('dish.gallery.position'))).data, '1 of 2');
+    expect(find.byKey(const Key('dish.gallery.previous')), findsNothing);
+
+    await tester.drag(find.byKey(const Key('dish.gallery.pages')), const Offset(-600, 0));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(find.byKey(const Key('dish.gallery.position'))).data, '2 of 2');
+    expect(find.byKey(const Key('dish.gallery.photo.ph2')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('dish.gallery.previous')));
+    await tester.pumpAndSettle();
+    expect(tester.widget<Text>(find.byKey(const Key('dish.gallery.position'))).data, '1 of 2');
+
+    await tester.tap(find.byKey(const Key('dish.gallery.close')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dish.gallery')), findsNothing);
+    expect(repository.menuSaves.length, picks);
+    expect(find.byKey(const Key('menu.unsaved')), findsNothing, reason: 'looking at photos picks nothing');
+  });
+
+  testWidgets('the photos can be seen once the menu is read-only', (tester) async {
+    repository.menu = EventMenuModel.fromJson(menuViewJson(state: 'submitted', editable: false));
+    await openMenu(tester);
+    await tester.tap(find.byKey(const Key('dish.photo.o_veal')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('dish.gallery')), findsOneWidget);
+  });
+
+  testWidgets('a deadline shows its year only when it is not this year (as the web)', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(testApp(Builder(builder: (c) {
+      context = c;
+      return const SizedBox.shrink();
+    })));
+    final now = DateTime(2027, 3, 1);
+    String label(String closesAt) => closesAtLabel(context, closesAt, now: now).replaceAll('\u202f', ' ');
+    expect(label('2027-05-14T16:00:00+01:00'), 'May 14 4:00 PM');
+    expect(label('2027-05-14T00:00:00'), 'May 13', reason: 'midnight: the day before');
+    expect(label('2028-01-02T00:00:00'), 'January 1, 2028');
+    expect(label('2028-01-01T00:00:00'), 'December 31', reason: 'the end of this year\'s last day');
+    expect(label('2026-11-02T09:30:00'), 'November 2, 2026 9:30 AM');
   });
 }

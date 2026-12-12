@@ -3,8 +3,10 @@ import '../../../floor_plan/data/models/plan_document_model.dart';
 import '../../../floor_plan/domain/entities/element_type.dart';
 import '../../../floor_plan/domain/entities/plan_document.dart';
 import '../../domain/entities/menu_entities.dart';
+import '../../domain/entities/payment_entities.dart';
 import '../../domain/entities/portal_entities.dart';
 import '../models/menu_models.dart';
+import '../models/payment_models.dart';
 import '../models/portal_models.dart';
 import '../portal/portal_client.dart';
 
@@ -87,6 +89,18 @@ class PortalRemoteDataSource {
   Future<EventMenu> setGuestDishes(String tenant, String eventId, String guestId, Map<String, String?> dishes) async =>
       EventMenuModel.fromJson(
           await _client.put(tenant, '/events/${_seg(eventId)}/guests/${_seg(guestId)}/dishes', dishes));
+
+  Future<EventCharges> eventCharges(String tenant, String eventId) async =>
+      PaymentModels.chargesFromJson(await _client.get(tenant, '/events/${_seg(eventId)}/charges'));
+
+  /// `{ simulate: "succeed" | "decline" }`: the only thing a payment sends.
+  /// No card or bank data exists anywhere in this app.
+  Future<PaymentResult> simulatePayment(String tenant, String eventId, String chargeId, bool succeed) async =>
+      PaymentModels.resultFromJson(await _client.post(
+        tenant,
+        '/events/${_seg(eventId)}/charges/${_seg(chargeId)}/pay',
+        {'simulate': succeed ? 'succeed' : 'decline'},
+      ));
 
   Future<EventDetail> _detailOrReload(String tenant, String eventId, dynamic body) async {
     if (EventDetailModel.looksLikeDetail(body)) return EventDetailModel.fromJson(body);

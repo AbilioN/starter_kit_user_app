@@ -89,13 +89,36 @@ String? formatMoney(BuildContext context, String? amount, String? currency) {
 /// When the menu closes, in the venue's wall clock as the server wrote it
 /// (never shifted to the phone's zone, as the event's days are not). A
 /// deadline at midnight is the end of the day before, so it is named by
-/// that day alone.
-String closesAtLabel(BuildContext context, String closesAt) {
+/// that day alone; any other is a date and a time. The year is shown only
+/// when it is not the current one (the web portal's `formatDeadline`).
+String closesAtLabel(BuildContext context, String closesAt, {DateTime? now}) {
   final locale = Localizations.localeOf(context).toLanguageTag();
   final wall = DateTime.tryParse(closesAt.length >= 19 ? closesAt.substring(0, 19) : closesAt);
   if (wall == null) return closesAt;
   if (wall.hour == 0 && wall.minute == 0 && wall.second == 0) {
-    return DateFormat.yMMMd(locale).format(DateTime(wall.year, wall.month, wall.day - 1));
+    return wallDayLabel(locale, DateTime(wall.year, wall.month, wall.day - 1), now: now);
   }
-  return DateFormat.yMMMd(locale).add_jm().format(wall);
+  return '${wallDayLabel(locale, wall, now: now)} ${DateFormat.jm(locale).format(wall)}';
+}
+
+/// A day such as "14 May", with the year only when it is not the current
+/// one ("14 May 2027").
+String wallDayLabel(String locale, DateTime day, {DateTime? now}) {
+  final thisYear = (now ?? DateTime.now()).year;
+  return (day.year == thisYear ? DateFormat.MMMMd(locale) : DateFormat.yMMMMd(locale)).format(day);
+}
+
+/// A `YYYY-MM-DD` day (a charge's due date), a day in the business's
+/// calendar, never shifted to the phone's zone: "May 14, 2027".
+String ymdLabel(BuildContext context, String ymd) {
+  final day = DateTime.tryParse(ymd.length >= 10 ? ymd.substring(0, 10) : ymd);
+  if (day == null) return ymd;
+  return DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).format(day);
+}
+
+/// A moment (when a charge was paid), in the phone's own zone.
+String momentLabel(BuildContext context, String iso) {
+  final at = DateTime.tryParse(iso);
+  if (at == null) return iso;
+  return DateFormat.yMMMd(Localizations.localeOf(context).toLanguageTag()).add_jm().format(at.toLocal());
 }

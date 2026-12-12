@@ -115,6 +115,19 @@ class PlanEditCubit extends Cubit<PlanEditState> {
     emit(state.copyWith(document: next, dirty: true, selectedId: () => id));
   }
 
+  /// Drops the palette, so it is read again (in the new language) the next
+  /// time it is opened.
+  void forgetPalette() {
+    if (state.paletteLoading) return;
+    emit(PlanEditState(
+      document: state.document,
+      baseVersion: state.baseVersion,
+      selectedId: state.selectedId,
+      dirty: state.dirty,
+      revision: state.revision,
+    ));
+  }
+
   Future<void> loadPalette() async {
     if (state.palette != null || state.paletteLoading) return;
     emit(state.copyWith(paletteLoading: true, paletteFailure: () => null));

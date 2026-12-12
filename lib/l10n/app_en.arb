@@ -617,5 +617,96 @@
   "errorVersionConflict": "Someone changed this in the meantime. It was reloaded.",
   "eventNothingHere": "There is nothing to see on this event yet.",
   "menuRetired": "No longer offered",
-  "menuChosenRetired": "The menu chosen is no longer offered. Choose another."
+  "menuChosenRetired": "The menu chosen is no longer offered. Choose another.",
+  "dishPhotos": "Photos of {name}",
+  "@dishPhotos": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "dishPhotoPosition": "{index} of {count}",
+  "@dishPhotoPosition": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dishPhotoPrevious": "Previous photo",
+  "dishPhotoNext": "Next photo",
+  "eventTabPayments": "Payments",
+  "paymentsSimulatedBanner": "Payments here are simulated: no money is charged.",
+  "paymentsNone": "{business} has not added any charge for this event yet.",
+  "@paymentsNone": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentsTotal": "Total",
+  "paymentsPaid": "Paid",
+  "paymentsOutstanding": "Outstanding",
+  "paymentsOverdue": "Overdue",
+  "chargeDue": "Due {date}",
+  "@chargeDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeNoDueDate": "No due date",
+  "chargeStatePending": "Pending",
+  "chargeStatePaid": "Paid",
+  "chargeStateCancelled": "Cancelled",
+  "chargePaidSimulated": "Paid on {date} (simulated)",
+  "@chargePaidSimulated": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chargePaidManual": "Marked as paid by {business} on {date}",
+  "@chargePaidManual": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeReference": "Reference {reference}",
+  "@chargeReference": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "chargePay": "Pay",
+  "payDialogTitle": "Pay this charge",
+  "paySimulatedLine": "Simulated payment: no money moves.",
+  "paySimulateSuccess": "Simulate a successful payment",
+  "paySimulateDecline": "Simulate a declined payment",
+  "payResultSucceeded": "The simulated payment went through, and the charge is marked as paid.",
+  "payDeclined": "The simulated payment was declined. Nothing was charged and the charge is still pending.",
+  "paySucceeded": "Payment simulated. Reference {reference}.",
+  "@paySucceeded": {
+    "placeholders": {
+      "reference": {
+        "type": "String"
+      }
+    }
+  },
+  "errorChargeClosed": "This charge is no longer open: it was paid or cancelled in the meantime.",
+  "errorPaymentsUnavailable": "Payments are not available right now."
 }

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:starter_kit/core/error/failures.dart';
 import 'package:starter_kit/features/portal/data/models/menu_models.dart';
@@ -53,6 +55,34 @@ void main() {
     expect(cubit.state.dirty, isFalse);
     expect(cubit.state.view!.version, 4);
     expect(cubit.state.effect, isA<MenuSavedEffect>());
+  });
+
+  test('after a version conflict it stays busy until the fresh menu is in hand: a quick second tap sends nothing',
+      () async {
+    repository.menu = repository.menu.copyWith(version: 9); // someone saved meanwhile
+    cubit.toggleOption(group('g_st'), 'o_salad');
+    repository.readGate = Completer<void>();
+    final reads = repository.menuReads;
+
+    final first = cubit.save();
+    while (repository.menuReads == reads) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect(cubit.state.effect, isA<MenuConflictEffect>());
+    expect(cubit.state.busy, isTrue, reason: 'the reload is in flight');
+    await cubit.save();
+    await cubit.submit();
+    expect(repository.menuSaves, hasLength(1), reason: 'the stale version is never sent twice');
+    expect(repository.menuSubmits, isEmpty);
+
+    repository.readGate!.complete();
+    await first;
+    expect(cubit.state.busy, isFalse);
+    expect(cubit.state.view!.version, 9);
+    expect(cubit.state.dirty, isFalse);
+
+    await cubit.submit();
+    expect(repository.menuSubmits, [9], reason: 'the next send carries the fresh version');
   });
 
   test('a version conflict reloads, drops the draft and says so', () async {

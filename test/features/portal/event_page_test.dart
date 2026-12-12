@@ -53,6 +53,7 @@ void main() {
           BlocProvider(
               create: (_) => PlanEditCubit(getElementTypes: GetElementTypesUseCase(repository), tenant: 'acme')),
           BlocProvider(create: (_) => menuCubit(repository)),
+          BlocProvider(create: (_) => paymentsCubit(repository)),
         ],
         child: EventView(event: EventDetailModel.fromJson(eventDetailJson()), businessName: 'Acme Events'),
       ));

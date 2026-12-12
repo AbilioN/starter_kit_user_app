@@ -64,6 +64,10 @@ String failureText(AppLocalizations l10n, Failure failure) {
         return l10n.errorMenuIncomplete;
       case 'version_conflict':
         return l10n.errorVersionConflict;
+      case 'charge_closed':
+        return l10n.errorChargeClosed;
+      case 'payments_unavailable':
+        return l10n.errorPaymentsUnavailable;
     }
     if (failure.message.isNotEmpty) return failure.message;
     if (failure.fieldErrors.isNotEmpty) return failure.fieldErrors.values.first;

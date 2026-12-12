@@ -281,22 +281,29 @@ class MenuCubit extends Cubit<MenuState> {
   }
 
   /// A refusal, read into what the screen does about it.
+  ///
+  /// When the refusal means the menu on screen is out of date, the cubit
+  /// stays busy until the fresh one is in hand: otherwise a quick second
+  /// tap on Save or Send would resend the stale version and be refused
+  /// again.
   Future<void> _refused(Failure failure, MenuSelection? sent) async {
     final api = failure is ApiFailure ? failure : null;
     final code = api?.code;
     final view = state.view;
 
     if (code == 'version_conflict' || (api?.status == 409 && code == null)) {
-      emit(state.copyWith(busy: false, effect: const MenuConflictEffect()));
-      return load();
+      emit(state.copyWith(effect: const MenuConflictEffect()));
+      return _reloadThenFree();
     }
     if (code == 'menu_locked') {
-      emit(state.copyWith(busy: false, effect: MenuFailureEffect(failure)));
-      return load();
+      emit(state.copyWith(effect: MenuFailureEffect(failure)));
+      return _reloadThenFree();
     }
     if (code == 'module_off' || code == 'released' || api?.status == 404) {
-      emit(state.copyWith(busy: false, effect: MenuEventStaleEffect(failure)));
-      return;
+      // The event is read again by the page; the menu too, here, so a
+      // released menu is shown read-only before anything can be tapped.
+      emit(state.copyWith(effect: MenuEventStaleEffect(failure)));
+      return _reloadThenFree(quiet: true);
     }
     if (api?.status == 422 && sent != null && view != null) {
       final check = MenuRules.fromServer(view, sent, api!.fieldErrors);
@@ -305,9 +312,18 @@ class MenuCubit extends Cubit<MenuState> {
         return;
       }
     }
-    emit(state.copyWith(busy: false, effect: MenuFailureEffect(failure)));
     // A dish refused (422: no longer one of the picked options) means the
     // menu changed under the person: show it as it is.
-    if (sent == null && api?.status == 422) await load(quiet: true);
+    if (sent == null && api?.status == 422) {
+      emit(state.copyWith(effect: MenuFailureEffect(failure)));
+      return _reloadThenFree(quiet: true);
+    }
+    emit(state.copyWith(busy: false, effect: MenuFailureEffect(failure)));
+  }
+
+  /// Reads the menu again while still busy, then lets the screen act.
+  Future<void> _reloadThenFree({bool quiet = false}) async {
+    await load(quiet: quiet);
+    if (!isClosed) emit(state.copyWith(busy: false));
   }
 }

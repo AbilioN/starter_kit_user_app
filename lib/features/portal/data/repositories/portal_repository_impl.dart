@@ -5,6 +5,7 @@ import '../../../../core/error/failures.dart';
 import '../../../floor_plan/domain/entities/element_type.dart';
 import '../../../floor_plan/domain/entities/plan_document.dart';
 import '../../domain/entities/menu_entities.dart';
+import '../../domain/entities/payment_entities.dart';
 import '../../domain/entities/plan_save_failures.dart';
 import '../../domain/entities/portal_entities.dart';
 import '../../domain/repositories/portal_repository.dart';
@@ -119,6 +120,19 @@ class PortalRepositoryImpl implements PortalRepository {
     Map<String, String?> dishes,
   ) =>
       guardApi(() => _remote.setGuestDishes(tenant, eventId, guestId, dishes));
+
+  @override
+  Future<Either<Failure, EventCharges>> eventCharges(String tenant, String eventId) =>
+      guardApi(() => _remote.eventCharges(tenant, eventId));
+
+  @override
+  Future<Either<Failure, PaymentResult>> simulatePayment(
+    String tenant,
+    String eventId,
+    String chargeId, {
+    required bool succeed,
+  }) =>
+      guardApi(() => _remote.simulatePayment(tenant, eventId, chargeId, succeed));
 
   @override
   void forgetTokens() => _tokens.clear();

@@ -3,10 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../domain/entities/menu_entities.dart';
-import '../../domain/services/menu_rules.dart';
 import '../../domain/entities/portal_entities.dart';
+import '../../domain/services/menu_rules.dart';
 import '../bloc/event_bloc.dart';
 import '../bloc/menu_cubit.dart';
+import 'dish_gallery.dart';
 import 'menu_labels.dart';
 import 'menu_totals.dart';
 
@@ -384,6 +385,8 @@ class _OptionTile extends StatelessWidget {
       onTap: onTap,
       enabled: onTap != null || picked,
       leading: mark,
+      // The first photo, small; tapping it opens them all (not the pick).
+      trailing: option.photos.isEmpty ? null : DishThumbnail(dish: option),
       title: option.active ? Text(option.name) : Row(children: [Flexible(child: Text(option.name)), const _Retired()]),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -1077,4 +1077,113 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get menuChosenRetired =>
       'O menu escolhido já não está disponível. Escolha outro.';
+
+  @override
+  String dishPhotos(String name) {
+    return 'Fotografias de $name';
+  }
+
+  @override
+  String dishPhotoPosition(int index, int count) {
+    return '$index de $count';
+  }
+
+  @override
+  String get dishPhotoPrevious => 'Fotografia anterior';
+
+  @override
+  String get dishPhotoNext => 'Fotografia seguinte';
+
+  @override
+  String get eventTabPayments => 'Pagamentos';
+
+  @override
+  String get paymentsSimulatedBanner =>
+      'Os pagamentos aqui são simulados: não é cobrado dinheiro.';
+
+  @override
+  String paymentsNone(String business) {
+    return '$business ainda não adicionou nenhuma cobrança a este evento.';
+  }
+
+  @override
+  String get paymentsTotal => 'Total';
+
+  @override
+  String get paymentsPaid => 'Pago';
+
+  @override
+  String get paymentsOutstanding => 'Em falta';
+
+  @override
+  String get paymentsOverdue => 'Em atraso';
+
+  @override
+  String chargeDue(String date) {
+    return 'Vence a $date';
+  }
+
+  @override
+  String get chargeNoDueDate => 'Sem data de vencimento';
+
+  @override
+  String get chargeStatePending => 'Pendente';
+
+  @override
+  String get chargeStatePaid => 'Pago';
+
+  @override
+  String get chargeStateCancelled => 'Cancelado';
+
+  @override
+  String chargePaidSimulated(String date) {
+    return 'Pago a $date (simulado)';
+  }
+
+  @override
+  String chargePaidManual(String business, String date) {
+    return 'Marcado como pago por $business a $date';
+  }
+
+  @override
+  String chargeReference(String reference) {
+    return 'Referência $reference';
+  }
+
+  @override
+  String get chargePay => 'Pagar';
+
+  @override
+  String get payDialogTitle => 'Pagar esta cobrança';
+
+  @override
+  String get paySimulatedLine =>
+      'Pagamento simulado: não se movimenta dinheiro.';
+
+  @override
+  String get paySimulateSuccess => 'Simular um pagamento bem-sucedido';
+
+  @override
+  String get paySimulateDecline => 'Simular um pagamento recusado';
+
+  @override
+  String get payResultSucceeded =>
+      'O pagamento simulado foi aceite e a cobrança está marcada como paga.';
+
+  @override
+  String get payDeclined =>
+      'O pagamento simulado foi recusado. Nada foi cobrado e a cobrança continua pendente.';
+
+  @override
+  String paySucceeded(String reference) {
+    return 'Pagamento simulado. Referência $reference.';
+  }
+
+  @override
+  String get errorChargeClosed =>
+      'Esta cobrança já não está em aberto: entretanto foi paga ou cancelada.';
+
+  @override
+  String get errorPaymentsUnavailable =>
+      'Os pagamentos não estão disponíveis de momento.';
 }

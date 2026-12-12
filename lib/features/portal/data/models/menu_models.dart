@@ -91,6 +91,7 @@ class EventMenuModel {
                 allergens: [for (final a in asList(option['allergens'])) '$a'],
                 extraPrice: readStringOrNull(option, 'extra_price'),
                 active: readBool(option, 'is_active', true),
+                photos: _photos(option['photos']),
               ),
         ],
       );
@@ -111,6 +112,14 @@ class EventMenuModel {
       dishes: dishes,
     );
   }
+
+  /// `[{ id, url }]`, in order; a photo without a url is skipped.
+  static List<DishPhoto> _photos(dynamic raw) => [
+        for (final p in asList(raw))
+          if (asMapOrNull(p) case final Map<String, dynamic> photo)
+            if (readStringOrNull(photo, 'url') case final String url)
+              DishPhoto(id: readString(photo, 'id'), url: PlatformConfig.rewriteLoopback(url)),
+      ];
 
   /// `{ "<group_id>": ["<option_id>", …] }`; an empty list (PHP's `[]` for an
   /// empty map) reads as no options.

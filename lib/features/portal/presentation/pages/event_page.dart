@@ -4,21 +4,29 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/locale_reload.dart';
+import '../../../account/presentation/widgets/language_menu_button.dart';
 import '../../../floor_plan/domain/services/seat_labels.dart';
 import '../../domain/entities/portal_entities.dart';
 import '../../domain/usecases/portal_usecases.dart';
 import '../bloc/event_bloc.dart';
 import '../bloc/menu_cubit.dart';
+import '../bloc/payments_cubit.dart';
 import '../bloc/plan_edit_cubit.dart';
 import '../widgets/guests_tab.dart';
 import '../widgets/menu_tab.dart';
+import '../widgets/payments_tab.dart';
 import '../widgets/plan_tab.dart';
 import '../widgets/portal_labels.dart';
 import '../widgets/seating_tab.dart';
 
 /// One event, with a tab per module the business has on for it, in the
-/// server's order (root docs/30 §3.3): Plan, Guests, Seating, Menu. An
-/// older server that sends no modules gets the three tabs of docs/29.
+/// server's order (root docs/30 §3.3): Plan, Guests, Seating, Menu,
+/// Payments (docs/31). An older server that sends no modules gets the three
+/// tabs of docs/29.
+///
+/// What the business wrote (menus, dishes) comes in the app's language, so
+/// everything on screen is read again when the language changes.
 class EventPage extends StatelessWidget {
   final String tenant;
   final PortalEvent event;
@@ -44,6 +52,7 @@ class EventPage extends StatelessWidget {
         ),
         BlocProvider(create: (_) => getIt<PlanEditCubit>(param1: tenant)),
         BlocProvider(create: (_) => getIt<MenuCubit>(param1: EventRef(tenant, event.id))),
+        BlocProvider(create: (_) => getIt<PaymentsCubit>(param1: EventRef(tenant, event.id))),
       ],
       child: BrandTheme(primaryColor: primaryColor, child: EventView(event: event, businessName: businessName)),
     );
@@ -72,6 +81,20 @@ class EventView extends StatelessWidget {
           },
         ),
         BlocListener<MenuCubit, MenuState>(listenWhen: (a, b) => a.effectSeq != b.effectSeq, listener: _onMenuEffect),
+        // The charges are read when the module appears, and again when it
+        // changes (switched back on, the event released).
+        BlocListener<EventBloc, EventState>(
+          listenWhen: (a, b) => _paymentsInputs(a.detail) != _paymentsInputs(b.detail),
+          listener: (context, state) {
+            if (state.detail?.module(PortalModuleTypes.payments) == null) return;
+            final payments = context.read<PaymentsCubit>();
+            payments.load(quiet: payments.state.charges != null);
+          },
+        ),
+        BlocListener<PaymentsCubit, PaymentsState>(
+          listenWhen: (a, b) => a.effectSeq != b.effectSeq,
+          listener: _onPaymentsEffect,
+        ),
       ],
       child: BlocConsumer<EventBloc, EventState>(
         listenWhen: (a, b) => a.effectSeq != b.effectSeq,
@@ -80,6 +103,7 @@ class EventView extends StatelessWidget {
           final detail = state.detail;
           final tabs = detail?.tabs ?? const <PortalModule>[];
           final menuBusy = context.select<MenuCubit, bool>((cubit) => cubit.state.busy);
+          final paymentsBusy = context.select<PaymentsCubit, bool>((cubit) => cubit.state.busy);
           return DefaultTabController(
             // A new set of tabs (a module switched on or off) starts over.
             key: ValueKey(tabs.map((t) => t.type).join(',')),
@@ -89,6 +113,7 @@ class EventView extends StatelessWidget {
                 bottomNavigationBar: _bottomBar(context, tabs),
                 appBar: AppBar(
                   title: Text(eventTitle(l10n, detail ?? event)),
+                  actions: const [LanguageMenuButton()],
                   bottom: PreferredSize(
                     preferredSize: Size.fromHeight(tabs.isEmpty ? 4 : kTextTabBarHeight + 4),
                     child: Column(
@@ -103,19 +128,28 @@ class EventView extends StatelessWidget {
                           ),
                         SizedBox(
                           height: 4,
-                          child: (state.busy || menuBusy) ? const LinearProgressIndicator() : null,
+                          child: (state.busy || menuBusy || paymentsBusy) ? const LinearProgressIndicator() : null,
                         ),
                       ],
                     ),
                   ),
                 ),
-                body: _body(context, state, tabs),
+                body: ReloadOnLocaleChange(onChanged: () => _reloadAll(context), child: _body(context, state, tabs)),
               ),
             ),
           );
         },
       ),
     );
+  }
+
+  /// Everything on screen, read again in the app's new language.
+  static void _reloadAll(BuildContext context) {
+    final detail = context.read<EventBloc>().state.detail;
+    context.read<EventBloc>().add(const EventLoadRequested());
+    context.read<PlanEditCubit>().forgetPalette();
+    if (detail?.module(PortalModuleTypes.menu) != null) context.read<MenuCubit>().load(quiet: true);
+    if (detail?.module(PortalModuleTypes.payments) != null) context.read<PaymentsCubit>().load(quiet: true);
   }
 
   /// The Menu tab's Save / Send, while that tab is the one shown.
@@ -135,15 +169,22 @@ class EventView extends StatelessWidget {
         PortalModuleTypes.guests => l10n.eventTabGuests,
         PortalModuleTypes.seating => l10n.eventTabSeating,
         PortalModuleTypes.menu => l10n.eventTabMenu,
+        PortalModuleTypes.payments => l10n.eventTabPayments,
         _ => type,
       };
 
-  Widget _tabBody(String type) => switch (type) {
+  Widget _tabBody(PortalModule tab) => switch (tab.type) {
         PortalModuleTypes.plan => const PlanTab(),
         PortalModuleTypes.guests => const GuestsTab(),
         PortalModuleTypes.seating => const SeatingTab(),
+        PortalModuleTypes.payments => PaymentsTab(editable: tab.editable, businessName: businessName),
         _ => MenuTab(businessName: businessName),
       };
+
+  static String? _paymentsInputs(EventDetail? detail) {
+    final payments = detail?.module(PortalModuleTypes.payments);
+    return payments == null ? null : '${payments.editable}|${payments.state}';
+  }
 
   /// What the menu view depends on in the event: who the guests are, their
   /// needs and replies, and the menu module itself.
@@ -191,7 +232,7 @@ class EventView extends StatelessWidget {
               ? Center(child: Text(l10n.eventNothingHere))
               : TabBarView(
                   physics: const NeverScrollableScrollPhysics(),
-                  children: [for (final tab in tabs) _tabBody(tab.type)],
+                  children: [for (final tab in tabs) _tabBody(tab)],
                 ),
         ),
       ],
@@ -226,6 +267,19 @@ class EventView extends StatelessWidget {
             ],
           ),
         );
+      case null:
+        break;
+    }
+  }
+
+  void _onPaymentsEffect(BuildContext context, PaymentsState state) {
+    final l10n = context.l10n;
+    switch (state.effect) {
+      case PaymentSucceededEffect(:final reference):
+        showSnack(context, l10n.paySucceeded(reference ?? ''));
+      case PaymentsEventStaleEffect(:final failure):
+        showSnack(context, failureText(l10n, failure));
+        context.read<EventBloc>().add(const EventLoadRequested());
       case null:
         break;
     }

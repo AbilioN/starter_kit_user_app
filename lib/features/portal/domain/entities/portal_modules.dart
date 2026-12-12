@@ -9,9 +9,12 @@ class PortalModuleTypes {
   static const seating = 'seating';
   static const menu = 'menu';
 
+  /// Simulated payments of the event's charges (root docs/31 §4.3).
+  static const payments = 'payments';
+
   /// The types this app can draw. A type it does not know is skipped, so a
   /// newer server never breaks an older app.
-  static const known = [plan, guests, seating, menu];
+  static const known = [plan, guests, seating, menu, payments];
 }
 
 /// One entry of the event's `modules`: on, in the server's order.

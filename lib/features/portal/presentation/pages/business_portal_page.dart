@@ -5,6 +5,8 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/routes/app_router.dart';
 import '../../../../core/widgets/brand.dart';
+import '../../../../core/widgets/locale_reload.dart';
+import '../../../account/presentation/widgets/language_menu_button.dart';
 import '../../../businesses/domain/entities/business_link.dart';
 import '../../domain/entities/portal_entities.dart';
 import '../bloc/business_home_cubit.dart';
@@ -21,7 +23,13 @@ class BusinessPortalPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => getIt<BusinessHomeCubit>(param1: link.tenant)..load(),
-      child: BusinessPortalView(link: link),
+      // The sections are described by the server in the app's language.
+      child: Builder(
+        builder: (context) => ReloadOnLocaleChange(
+          onChanged: () => context.read<BusinessHomeCubit>().load(),
+          child: BusinessPortalView(link: link),
+        ),
+      ),
     );
   }
 }
@@ -50,6 +58,7 @@ class BusinessPortalView extends StatelessWidget {
                     Expanded(child: Text(name, overflow: TextOverflow.ellipsis)),
                   ],
                 ),
+                actions: const [LanguageMenuButton()],
               ),
               body: RefreshIndicator(
                 onRefresh: () => context.read<BusinessHomeCubit>().load(),

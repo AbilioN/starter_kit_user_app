@@ -1913,6 +1913,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The menu chosen is no longer offered. Choose another.'**
   String get menuChosenRetired;
+
+  /// No description provided for @dishPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos of {name}'**
+  String dishPhotos(String name);
+
+  /// No description provided for @dishPhotoPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'{index} of {count}'**
+  String dishPhotoPosition(int index, int count);
+
+  /// No description provided for @dishPhotoPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous photo'**
+  String get dishPhotoPrevious;
+
+  /// No description provided for @dishPhotoNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next photo'**
+  String get dishPhotoNext;
+
+  /// No description provided for @eventTabPayments.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments'**
+  String get eventTabPayments;
+
+  /// No description provided for @paymentsSimulatedBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments here are simulated: no money is charged.'**
+  String get paymentsSimulatedBanner;
+
+  /// No description provided for @paymentsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'{business} has not added any charge for this event yet.'**
+  String paymentsNone(String business);
+
+  /// No description provided for @paymentsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get paymentsTotal;
+
+  /// No description provided for @paymentsPaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paymentsPaid;
+
+  /// No description provided for @paymentsOutstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Outstanding'**
+  String get paymentsOutstanding;
+
+  /// No description provided for @paymentsOverdue.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get paymentsOverdue;
+
+  /// No description provided for @chargeDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String chargeDue(String date);
+
+  /// No description provided for @chargeNoDueDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No due date'**
+  String get chargeNoDueDate;
+
+  /// No description provided for @chargeStatePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get chargeStatePending;
+
+  /// No description provided for @chargeStatePaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get chargeStatePaid;
+
+  /// No description provided for @chargeStateCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get chargeStateCancelled;
+
+  /// No description provided for @chargePaidSimulated.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on {date} (simulated)'**
+  String chargePaidSimulated(String date);
+
+  /// No description provided for @chargePaidManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked as paid by {business} on {date}'**
+  String chargePaidManual(String business, String date);
+
+  /// No description provided for @chargeReference.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference {reference}'**
+  String chargeReference(String reference);
+
+  /// No description provided for @chargePay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get chargePay;
+
+  /// No description provided for @payDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay this charge'**
+  String get payDialogTitle;
+
+  /// No description provided for @paySimulatedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated payment: no money moves.'**
+  String get paySimulatedLine;
+
+  /// No description provided for @paySimulateSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate a successful payment'**
+  String get paySimulateSuccess;
+
+  /// No description provided for @paySimulateDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulate a declined payment'**
+  String get paySimulateDecline;
+
+  /// No description provided for @payResultSucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulated payment went through, and the charge is marked as paid.'**
+  String get payResultSucceeded;
+
+  /// No description provided for @payDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'The simulated payment was declined. Nothing was charged and the charge is still pending.'**
+  String get payDeclined;
+
+  /// No description provided for @paySucceeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment simulated. Reference {reference}.'**
+  String paySucceeded(String reference);
+
+  /// No description provided for @errorChargeClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'This charge is no longer open: it was paid or cancelled in the meantime.'**
+  String get errorChargeClosed;
+
+  /// No description provided for @errorPaymentsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments are not available right now.'**
+  String get errorPaymentsUnavailable;
 }
 
 class _AppLocalizationsDelegate

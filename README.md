@@ -6,11 +6,18 @@ directory, "my businesses", and inside a business its events — root
 from the entry screen ("Sign in to a workspace").
 
 An event's tabs are the modules the business has on for it, in the server's
-order (root `docs/30` §3.3): Plan, Guests, Seating and Menu today. A type
-the app does not know is skipped; a server that sends no `modules` gets the
-three tabs of `docs/29`. The Menu tab chooses the menu, saves it as a draft
-and sends it to the business; with a per-guest course the Guests tab shows
-and changes each guest's dish.
+order (root `docs/30` §3.3): Plan, Guests, Seating, Menu and Payments today.
+A type the app does not know is skipped; a server that sends no `modules`
+gets the three tabs of `docs/29`. The Menu tab chooses the menu, saves it as
+a draft and sends it to the business; a dish with photos shows the first,
+and tapping it opens a swipeable gallery (root `docs/31` §3). With a
+per-guest course the Guests tab shows and changes each guest's dish.
+
+The Payments tab (root `docs/31` §4) lists the event's charges and totals
+and pays one by **simulation**: no money moves, the person picks the outcome
+("Simulate a successful payment" / "Simulate a declined payment"), and the
+app never asks for card or bank data. The tab and the pay dialog both say
+so.
 
 ## Backends and `--dart-define`s
 
@@ -33,7 +40,13 @@ The legacy workspace login still uses `ApiConfig` (`http://localhost:8006/api`).
 UI copy lives in `lib/l10n/app_{en,pt,es,fr}.arb` (generated into
 `lib/l10n/generated/` by `flutter gen-l10n`, which also runs on `flutter pub
 get`). The language follows the account's `locale`, or the device until
-there is one.
+there is one; the language menu changes it at once (and the account's,
+signed in).
+
+Every call to a business's portal carries the app's language in
+`Accept-Language` (root `docs/31` §2.3), so what the business wrote (menus,
+dishes) comes back in it. The portal screens read what they show again when
+the language changes (`ReloadOnLocaleChange`).
 
 ## Tests
 

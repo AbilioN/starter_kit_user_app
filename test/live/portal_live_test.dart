@@ -2,7 +2,9 @@
 // data layer: a platform account (verified with the code from Mailpit), an
 // inquiry, the business making the person a client, then the portal —
 // guests, seating, rearranging an adaptable hall with every 409, and the
-// menu (root docs/30): choose, save, send, a guest's dish, approval.
+// menu (root docs/30): choose, save, send, a guest's dish, approval; and
+// root docs/31: the menu read in a second language, a dish's photos, and
+// simulated payments (a decline, then a success, the totals moving).
 //
 // Skipped unless E2E_LIVE is set. It writes ONLY to the CRM's `e2e` tenant
 // (rebuilt by `php artisan e2e:reset-tenant`) and registers one new platform
@@ -13,6 +15,7 @@
 //
 // Needs the CRM (:8006, with Horizon delivering the platform webhooks), the
 // platform (:8010) and its Mailpit (:8025).
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -38,6 +41,7 @@ import 'package:starter_kit/features/portal/data/portal/portal_client.dart';
 import 'package:starter_kit/features/portal/data/portal/portal_token_provider.dart';
 import 'package:starter_kit/features/portal/data/repositories/portal_repository_impl.dart';
 import 'package:starter_kit/features/portal/domain/entities/menu_entities.dart';
+import 'package:starter_kit/features/portal/domain/entities/payment_entities.dart';
 import 'package:starter_kit/features/portal/domain/entities/plan_save_failures.dart';
 import 'package:starter_kit/features/portal/domain/entities/portal_entities.dart';
 
@@ -134,6 +138,13 @@ Future<String> codeFor(String email, DateTime since) => until('the code e-mailed
       return null;
     });
 
+/// A 1x1 PNG: the smallest real image the dish photo upload accepts.
+final onePixelPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+);
+
+String ymd(DateTime day) => '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+
 void main() {
   final skip = env['E2E_LIVE'] == null ? 'set E2E_LIVE=1 to run against the live stack (e2e tenant)' : null;
 
@@ -147,8 +158,13 @@ void main() {
     final accounts = AccountRepositoryImpl(AccountRemoteDataSource(platform, session), session);
     final directory = DirectoryRepositoryImpl(DirectoryRemoteDataSource(platform));
     final businesses = BusinessesRepositoryImpl(BusinessesRemoteDataSource(platform));
+    // The language the app is set to: every portal call carries it in
+    // Accept-Language (docs/31 §2.3), read at the moment of the call.
+    var language = 'en';
     final portal = PortalRepositoryImpl(
-      PortalRemoteDataSource(PortalClient(dio: Dio(), tokens: tokens, tenantInQuery: true)),
+      PortalRemoteDataSource(
+        PortalClient(dio: Dio(), tokens: tokens, tenantInQuery: true, localeTag: () => language),
+      ),
       tokens,
     );
 
@@ -290,29 +306,28 @@ void main() {
     // offers it only that menu (other runs leave theirs in the tenant). The
     // default deadline (30 days before) is about now for an event 30 days
     // out, so it is set to the event's day.
+    // Its text is per language (docs/31 §2): English and Portuguese.
     final written = (await crm.call('POST', '/menus', {
-      'name': 'Classic $run',
-      'description': 'Written by the app\'s live test.',
+      'names': {'en': 'Classic $run', 'pt': 'Clássico $run'},
+      'descriptions': {'en': 'Written by the app\'s live test.', 'pt': 'Escrito pelo teste da app.'},
       'price_per_person': 85,
       'for_children': false,
       'is_active': true,
       'groups': [
         {
-          'name': 'Starters',
+          'names': {'en': 'Starters', 'pt': 'Entradas'},
           'min_choices': 1,
           'max_choices': 2,
           'per_guest': false,
           'options': [
             {
-              'name': 'Soup',
-              'description': null,
+              'names': {'en': 'Soup', 'pt': 'Sopa'},
               'tags': ['vegan'],
               'allergens': ['celery'],
               'extra_price': null
             },
             {
-              'name': 'Salad',
-              'description': null,
+              'names': {'en': 'Salad', 'pt': 'Salada'},
               'tags': ['vegetarian'],
               'allergens': ['mustard'],
               'extra_price': null
@@ -320,21 +335,20 @@ void main() {
           ],
         },
         {
-          'name': 'Main course',
+          'names': {'en': 'Main course', 'pt': 'Prato principal'},
           'min_choices': 1,
           'max_choices': 2,
           'per_guest': true,
           'options': [
             {
-              'name': 'Veal',
-              'description': null,
+              'names': {'en': 'Veal', 'pt': 'Vitela'},
+              'descriptions': {'en': 'Slow roasted.', 'pt': 'Assada lentamente.'},
               'tags': [],
               'allergens': ['milk'],
               'extra_price': null
             },
             {
-              'name': 'Risotto',
-              'description': null,
+              'names': {'en': 'Risotto', 'pt': 'Risoto'},
               'tags': ['vegetarian'],
               'allergens': ['milk'],
               'extra_price': 5
@@ -367,6 +381,45 @@ void main() {
     final veal = option(mains, 'Veal');
     final risotto = option(mains, 'Risotto');
     expect(mains.optionById(veal)!.allergens, ['milk']);
+    expect(mains.optionById(veal)!.photos, isEmpty);
+
+    // The same menu in the app's other language: the business's own words
+    // come back in Portuguese, ids and prices unchanged.
+    language = 'pt';
+    final inPortuguese = right(await portal.eventMenu(tenant, eventId)).menuById(menuId)!;
+    language = 'en';
+    expect(inPortuguese.name, 'Clássico $run');
+    expect(inPortuguese.description, 'Escrito pelo teste da app.');
+    expect(inPortuguese.groups.map((g) => g.name), ['Entradas', 'Prato principal']);
+    expect(inPortuguese.groupById(mains.id)!.optionById(veal)!.name, 'Vitela');
+    expect(inPortuguese.groupById(mains.id)!.optionById(veal)!.description, 'Assada lentamente.');
+    expect(inPortuguese.pricePerPerson, '85.00');
+    expect(right(await portal.eventMenu(tenant, eventId)).menuById(menuId)!.name, 'Classic $run');
+    // The portal answers in the header's language, /me's locale included.
+    language = 'pt';
+    expect(right(await portal.me(tenant)).locale, 'pt');
+    language = 'en';
+    expect(right(await portal.me(tenant)).locale, 'en');
+
+    // Two photos of the veal (docs/31 §3), in the order they were added:
+    // the first is its thumbnail, both are in its gallery.
+    final uploaded = <String>[];
+    for (var i = 0; i < 2; i++) {
+      final photo = (await crm.dio.post<dynamic>(
+        '/menu-options/$veal/photos',
+        data: FormData.fromMap({'photo': MultipartFile.fromBytes(onePixelPng, filename: 'veal-$i.png')}),
+      ))
+          .data['data'];
+      uploaded.add('${photo['id']}');
+    }
+    final photos =
+        right(await portal.eventMenu(tenant, eventId)).menuById(menuId)!.groupById(mains.id)!.optionById(veal)!.photos;
+    expect(photos.map((p) => p.id), uploaded);
+    for (final photo in photos) {
+      final image = await Dio().get<List<int>>(photo.url, options: Options(responseType: ResponseType.bytes));
+      expect(image.statusCode, 200, reason: 'the photo is served at its url');
+      expect(image.data, onePixelPng);
+    }
 
     // A draft may be incomplete; it cannot be sent so.
     menu = right(await portal.saveEventMenu(tenant, eventId,
@@ -433,6 +486,81 @@ void main() {
     detail = right(await portal.event(tenant, eventId));
     expect(detail.module(PortalModuleTypes.menu)!.editable, isFalse);
 
+    // Simulated payments (docs/31 §4). Off until the business switches them on.
+    expect(detail.tabs.map((t) => t.type), isNot(contains(PortalModuleTypes.payments)));
+    final paymentsOff = left(await portal.eventCharges(tenant, eventId)) as ApiFailure;
+    expect(paymentsOff.status, 403);
+    expect(paymentsOff.code, 'module_off');
+
+    await crm.call('PATCH', '/events/$eventId/portal-modules', {'payments': true});
+    detail = right(await portal.event(tenant, eventId));
+    expect(detail.tabs.last.type, PortalModuleTypes.payments, reason: 'after the menu');
+    expect(detail.module(PortalModuleTypes.payments)!.editable, isTrue);
+    var charges = right(await portal.eventCharges(tenant, eventId));
+    expect(charges.simulated, isTrue);
+    expect(charges.charges, isEmpty);
+
+    // The business asks for a deposit (already due) and the balance.
+    final yesterday = ymd(DateTime.now().subtract(const Duration(days: 1)));
+    await crm
+        .call('POST', '/events/$eventId/charges', {'description': 'Deposit $run', 'amount': 300, 'due_on': yesterday});
+    await crm.call('POST', '/events/$eventId/charges', {'description': 'Balance $run', 'amount': 700, 'due_on': date});
+    charges = right(await portal.eventCharges(tenant, eventId));
+    expect(charges.charges.map((c) => c.description), ['Deposit $run', 'Balance $run']);
+    final deposit = charges.charges.first;
+    expect(deposit.amount, '300.00');
+    expect(deposit.dueOn, yesterday);
+    expect(deposit.isPending, isTrue);
+    expect(deposit.overdue, isTrue);
+    expect(charges.charges.last.overdue, isFalse);
+    expect(
+        charges.totals, const ChargeTotals(total: '1000.00', paid: '0.00', outstanding: '1000.00', overdue: '300.00'));
+
+    // A declined simulation is an answer, not an error: nothing changes.
+    final declined = right(await portal.simulatePayment(tenant, eventId, deposit.id, succeed: false));
+    expect(declined.outcome, PaymentOutcomes.declined);
+    expect(declined.charge.isPending, isTrue);
+    expect(declined.charge.reference, isNull);
+    expect(declined.reason, 'Simulated decline', reason: 'only on a decline, in the client\'s language');
+    language = 'pt';
+    final recusa = right(await portal.simulatePayment(tenant, eventId, deposit.id, succeed: false));
+    language = 'en';
+    expect(recusa.reason, 'Recusa simulada');
+    expect(declined.totals.paid, '0.00');
+
+    // A successful one: paid, with a simulated reference, the totals moved.
+    final paid = right(await portal.simulatePayment(tenant, eventId, deposit.id, succeed: true));
+    expect(paid.outcome, PaymentOutcomes.succeeded);
+    expect(paid.charge.isPaid, isTrue);
+    expect(paid.charge.paidVia, ChargeVia.portal);
+    expect(paid.charge.reference, matches(RegExp(r'^SIM-[A-Z0-9]{12}$')));
+    expect(paid.charge.paidAt, isNotNull);
+    expect(paid.totals, const ChargeTotals(total: '1000.00', paid: '300.00', outstanding: '700.00', overdue: '0.00'));
+    charges = right(await portal.eventCharges(tenant, eventId));
+    expect(charges.charges.first.reference, paid.charge.reference);
+    expect(charges.totals.outstanding, '700.00');
+
+    // Paid is closed; with payments off, nothing can be paid.
+    final closed = left(await portal.simulatePayment(tenant, eventId, deposit.id, succeed: true)) as ApiFailure;
+    expect(closed.status, 409);
+    expect(closed.code, 'charge_closed');
+    expect(paid.reason, isNull, reason: 'no reason on a success');
+
+    // The business marks the balance paid by hand (a transfer): the client
+    // sees it paid "manual", with the business's reference.
+    final balance = charges.charges.last;
+    await crm.call('POST', '/charges/${balance.id}/mark-paid', {'reference': 'TRF-$run'});
+    charges = right(await portal.eventCharges(tenant, eventId));
+    final settled = charges.charges.firstWhere((c) => c.id == balance.id);
+    expect(settled.isPaid, isTrue);
+    expect(settled.paidVia, ChargeVia.manual);
+    expect(settled.reference, 'TRF-$run');
+    expect(charges.totals, const ChargeTotals(total: '1000.00', paid: '1000.00', outstanding: '0.00', overdue: '0.00'));
+    await crm.call('PATCH', '/events/$eventId/portal-modules', {'payments': false});
+    final offNow =
+        left(await portal.simulatePayment(tenant, eventId, charges.charges.last.id, succeed: true)) as ApiFailure;
+    expect(offNow.status, 403);
+    expect(offNow.code, 'module_off', reason: 'module_off comes before charge_closed');
 
     // With no cached portal token, the next call mints a new one.
     tokens.clear();

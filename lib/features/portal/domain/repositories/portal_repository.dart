@@ -4,6 +4,7 @@ import '../../../../core/error/failures.dart';
 import '../../../floor_plan/domain/entities/element_type.dart';
 import '../../../floor_plan/domain/entities/plan_document.dart';
 import '../entities/menu_entities.dart';
+import '../entities/payment_entities.dart';
 import '../entities/portal_entities.dart';
 
 /// The CRM's portal API for one business (root docs/29 §5.7), reached with a
@@ -73,6 +74,20 @@ abstract class PortalRepository {
     String guestId,
     Map<String, String?> dishes,
   );
+
+  /// The event's charges (root docs/31 §4.4). 403 `module_off` when the
+  /// business has payments off for this event.
+  Future<Either<Failure, EventCharges>> eventCharges(String tenant, String eventId);
+
+  /// A SIMULATED payment of one charge: [succeed] chooses the outcome. A
+  /// decline is a result, not a failure. 409 `charge_closed`, `released`,
+  /// `payments_unavailable`; 403 `module_off`.
+  Future<Either<Failure, PaymentResult>> simulatePayment(
+    String tenant,
+    String eventId,
+    String chargeId, {
+    required bool succeed,
+  });
 
   /// Forgets the portal tokens held for every business (on sign-out).
   void forgetTokens();

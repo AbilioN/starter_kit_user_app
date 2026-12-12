@@ -7,8 +7,10 @@ import 'package:starter_kit/features/account/domain/repositories/account_reposit
 import 'package:starter_kit/features/floor_plan/domain/entities/element_type.dart';
 import 'package:starter_kit/features/floor_plan/domain/entities/plan_document.dart';
 import 'package:starter_kit/features/portal/data/models/menu_models.dart';
+import 'package:starter_kit/features/portal/data/models/payment_models.dart';
 import 'package:starter_kit/features/portal/data/models/portal_models.dart';
 import 'package:starter_kit/features/portal/domain/entities/menu_entities.dart';
+import 'package:starter_kit/features/portal/domain/entities/payment_entities.dart';
 import 'package:starter_kit/features/portal/domain/entities/portal_entities.dart';
 import 'package:starter_kit/features/portal/domain/repositories/portal_repository.dart';
 import 'package:starter_kit/features/portal/domain/services/menu_rules.dart';
@@ -34,8 +36,13 @@ class FakeAccountRepository implements AccountRepository {
   @override
   Future<Either<Failure, Account>> getAccount() async => const Right(testAccount);
 
+  final List<String?> localeUpdates = [];
+
   @override
-  Future<Either<Failure, Account>> updateAccount({String? name, String? locale}) async => const Right(testAccount);
+  Future<Either<Failure, Account>> updateAccount({String? name, String? locale}) async {
+    localeUpdates.add(locale);
+    return Right(locale == null ? testAccount : testAccount.copyWith(locale: locale));
+  }
 
   @override
   Future<Either<Failure, Account>> register({
@@ -81,6 +88,18 @@ class FakePortalRepository implements PortalRepository {
 
   /// Answered instead, once each, by the next menu calls.
   final List<Failure> menuRefusals = [];
+
+  /// When set, menu and charge reads wait for it: a reload in flight.
+  Completer<void>? readGate;
+
+  /// The event's charges, kept as the CRM would (docs/31 §4.4): a simulated
+  /// success marks one paid and moves the totals; a decline changes nothing.
+  EventCharges charges = PaymentModels.chargesFromJson(chargesJson());
+  int chargeReads = 0;
+  final List<(String, bool)> payments = [];
+
+  /// Answered instead, once each, by the next payment calls.
+  final List<Failure> paymentRefusals = [];
   List<PortalEvent> eventList = [EventDetailModel.fromJson(eventDetailJson())];
   final List<List<GuestDraft>> added = [];
   final List<(String, String?)> seated = [];
@@ -101,8 +120,13 @@ class FakePortalRepository implements PortalRepository {
   @override
   Future<Either<Failure, List<PortalEvent>>> events(String tenant) async => Right(eventList);
 
+  int eventReads = 0;
+
   @override
-  Future<Either<Failure, EventDetail>> event(String tenant, String eventId) async => Right(detail);
+  Future<Either<Failure, EventDetail>> event(String tenant, String eventId) async {
+    eventReads++;
+    return Right(detail);
+  }
 
   EventDetail _with(List<Guest> guests) => detail = EventDetail(
         id: detail.id,
@@ -178,6 +202,7 @@ class FakePortalRepository implements PortalRepository {
   @override
   Future<Either<Failure, EventMenu>> eventMenu(String tenant, String eventId) async {
     menuReads++;
+    await readGate?.future;
     return Right(menu);
   }
 
@@ -237,6 +262,53 @@ class FakePortalRepository implements PortalRepository {
               }),
     ]);
     return Right(menu);
+  }
+
+  @override
+  Future<Either<Failure, EventCharges>> eventCharges(String tenant, String eventId) async {
+    chargeReads++;
+    await readGate?.future;
+    return Right(charges);
+  }
+
+  @override
+  Future<Either<Failure, PaymentResult>> simulatePayment(
+    String tenant,
+    String eventId,
+    String chargeId, {
+    required bool succeed,
+  }) async {
+    payments.add((chargeId, succeed));
+    if (paymentRefusals.isNotEmpty) return Left(paymentRefusals.removeAt(0));
+    final charge = charges.charges.firstWhere((c) => c.id == chargeId);
+    if (!charge.isPending) {
+      return const Left(ApiFailure('Charge closed.', status: 409, code: 'charge_closed'));
+    }
+    if (!succeed) {
+      return Right(PaymentResult(outcome: 'declined', reason: 'simulated', charge: charge, totals: charges.totals));
+    }
+    final paid = Charge(
+      id: charge.id,
+      description: charge.description,
+      amount: charge.amount,
+      currency: charge.currency,
+      dueOn: charge.dueOn,
+      state: ChargeStates.paid,
+      paidAt: '2026-12-12T10:00:00Z',
+      paidVia: ChargeVia.portal,
+      reference: 'SIM-AB12CD34EF56',
+    );
+    String sum(Iterable<Charge> list) =>
+        list.fold<double>(0, (total, c) => total + double.parse(c.amount)).toStringAsFixed(2);
+    final next = [for (final c in charges.charges) c.id == chargeId ? paid : c];
+    final totals = ChargeTotals(
+      total: sum(next),
+      paid: sum(next.where((c) => c.isPaid)),
+      outstanding: sum(next.where((c) => c.isPending)),
+      overdue: sum(next.where((c) => c.isPending && c.overdue)),
+    );
+    charges = charges.withCharge(paid, totals);
+    return Right(PaymentResult(outcome: 'succeeded', charge: paid, totals: totals));
   }
 
   @override

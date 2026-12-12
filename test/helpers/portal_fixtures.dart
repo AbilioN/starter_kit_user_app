@@ -15,11 +15,12 @@ Map<String, dynamic> eventRow() => {
     };
 
 /// The modules a menu-enabled event answers with (root docs/30 §3.3).
-List<Map<String, dynamic>> modulesJson({bool menu = true}) => [
+List<Map<String, dynamic>> modulesJson({bool menu = true, bool payments = false, bool paymentsEditable = true}) => [
       {'type': 'plan', 'editable': true},
       {'type': 'guests', 'editable': true},
       {'type': 'seating', 'editable': true},
       if (menu) {'type': 'menu', 'editable': true, 'state': 'draft', 'closes_at': '2027-05-14T16:00:00+01:00'},
+      if (payments) {'type': 'payments', 'editable': paymentsEditable},
     ];
 
 /// The event detail; [modules] null leaves `modules` out, as a server older
@@ -156,7 +157,11 @@ Map<String, dynamic> menuViewJson({
                   'description': null,
                   'tags': [],
                   'allergens': ['milk'],
-                  'extra_price': null
+                  'extra_price': null,
+                  'photos': [
+                    {'id': 'ph1', 'url': 'http://localhost:8006/storage/dishes/veal-1.jpg'},
+                    {'id': 'ph2', 'url': 'http://localhost:8006/storage/dishes/veal-2.jpg'},
+                  ],
                 },
                 {
                   'id': 'o_fish',
@@ -281,4 +286,49 @@ Map<String, dynamic> menuViewJson({
         ],
         'estimated_total': '170.00',
       },
+    };
+
+/// An event's charges (root docs/31 §4.4): an overdue deposit, a pending
+/// balance and a fee the business marked paid by hand.
+Map<String, dynamic> chargesJson() => {
+      'simulated': true,
+      'currency': 'EUR',
+      'charges': [
+        chargeJson('c1', 'Deposit', '500.00', dueOn: '2027-01-10', overdue: true),
+        chargeJson('c2', 'Balance', '1500.00', dueOn: '2027-05-01'),
+        chargeJson(
+          'c3',
+          'Booking fee',
+          '100.00',
+          state: 'paid',
+          paidAt: '2026-12-01T10:00:00Z',
+          paidVia: 'manual',
+          reference: 'TRF-889',
+        ),
+      ],
+      'totals': {'total': '2100.00', 'paid': '100.00', 'outstanding': '2000.00', 'overdue': '500.00'},
+    };
+
+Map<String, dynamic> chargeJson(
+  String id,
+  String description,
+  String amount, {
+  String? dueOn,
+  String state = 'pending',
+  bool overdue = false,
+  String? paidAt,
+  String? paidVia,
+  String? reference,
+}) =>
+    {
+      'id': id,
+      'description': description,
+      'amount': amount,
+      'currency': 'EUR',
+      'due_on': dueOn,
+      'state': state,
+      'overdue': overdue,
+      'paid_at': paidAt,
+      'paid_via': paidVia,
+      'reference': reference,
     };

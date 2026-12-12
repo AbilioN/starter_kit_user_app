@@ -43,6 +43,17 @@ class Allergens {
   ];
 }
 
+/// One photo of a dish (root docs/31 §3).
+class DishPhoto extends Equatable {
+  final String id;
+  final String url;
+
+  const DishPhoto({required this.id, required this.url});
+
+  @override
+  List<Object?> get props => [id, url];
+}
+
 class MenuOption extends Equatable {
   final String id;
   final String name;
@@ -57,6 +68,9 @@ class MenuOption extends Equatable {
   /// still picked, and cannot be picked again.
   final bool active;
 
+  /// In the business's order; the first is the dish's thumbnail.
+  final List<DishPhoto> photos;
+
   const MenuOption({
     required this.id,
     required this.name,
@@ -65,10 +79,11 @@ class MenuOption extends Equatable {
     this.allergens = const [],
     this.extraPrice,
     this.active = true,
+    this.photos = const [],
   });
 
   @override
-  List<Object?> get props => [id, name, description, tags, allergens, extraPrice, active];
+  List<Object?> get props => [id, name, description, tags, allergens, extraPrice, active, photos];
 }
 
 /// A course. [perGuest]: when more than one option is picked, each guest
