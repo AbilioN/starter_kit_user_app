@@ -1,0 +1,1492 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_es.dart';
+import 'app_localizations_fr.dart';
+import 'app_localizations_pt.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'generated/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('es'),
+    Locale('fr'),
+    Locale('pt'),
+  ];
+
+  /// No description provided for @appTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Starter Kit'**
+  String get appTitle;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get commonCancel;
+
+  /// No description provided for @commonSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get commonSave;
+
+  /// No description provided for @commonSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get commonSaved;
+
+  /// No description provided for @commonRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get commonRetry;
+
+  /// No description provided for @commonClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get commonClose;
+
+  /// No description provided for @commonDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get commonDelete;
+
+  /// No description provided for @commonEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get commonEdit;
+
+  /// No description provided for @commonBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get commonBack;
+
+  /// No description provided for @pageNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Page not found'**
+  String get pageNotFound;
+
+  /// No description provided for @errorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong. Please try again.'**
+  String get errorGeneric;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. Check your connection and try again.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorSessionEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session ended. Please sign in again.'**
+  String get errorSessionEnded;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong e-mail or password.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this e-mail already exists.'**
+  String get errorEmailTaken;
+
+  /// No description provided for @errorInvalidCode.
+  ///
+  /// In en, this message translates to:
+  /// **'That code is not right, or it has expired.'**
+  String get errorInvalidCode;
+
+  /// No description provided for @errorEmailNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your e-mail first.'**
+  String get errorEmailNotVerified;
+
+  /// No description provided for @errorNotAClient.
+  ///
+  /// In en, this message translates to:
+  /// **'This business has not opened its portal to you.'**
+  String get errorNotAClient;
+
+  /// No description provided for @errorInvitationExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation has expired. Ask the business for a new one.'**
+  String get errorInvitationExpired;
+
+  /// No description provided for @errorInvitationUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation was already accepted by another account.'**
+  String get errorInvitationUsed;
+
+  /// No description provided for @errorContactLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation belongs to someone already linked to another account.'**
+  String get errorContactLinked;
+
+  /// No description provided for @errorAccountLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is already linked to another contact at this business.'**
+  String get errorAccountLinked;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorInvitationNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation does not exist. Check the code and try again.'**
+  String get errorInvitationNotFound;
+
+  /// No description provided for @errorBusinessNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This business is not in the directory.'**
+  String get errorBusinessNotFound;
+
+  /// No description provided for @errorTooManyRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Wait a moment and try again.'**
+  String get errorTooManyRequests;
+
+  /// No description provided for @errorReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'This event was released: it can be read, not changed.'**
+  String get errorReleased;
+
+  /// No description provided for @errorNotAdaptable.
+  ///
+  /// In en, this message translates to:
+  /// **'This space cannot be rearranged.'**
+  String get errorNotAdaptable;
+
+  /// No description provided for @errorSeatTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'That seat is already taken.'**
+  String get errorSeatTaken;
+
+  /// No description provided for @errorTooManyGuests.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max} names at a time.'**
+  String errorTooManyGuests(int max);
+
+  /// No description provided for @errorInvalidMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a message of up to 2000 characters.'**
+  String get errorInvalidMessage;
+
+  /// No description provided for @fieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get fieldName;
+
+  /// No description provided for @fieldEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail'**
+  String get fieldEmail;
+
+  /// No description provided for @fieldPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get fieldPassword;
+
+  /// No description provided for @fieldNewPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get fieldNewPassword;
+
+  /// No description provided for @fieldCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get fieldCode;
+
+  /// No description provided for @validationRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get validationRequired;
+
+  /// No description provided for @validationEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid e-mail address.'**
+  String get validationEmail;
+
+  /// No description provided for @validationPasswordMin.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters.'**
+  String get validationPasswordMin;
+
+  /// No description provided for @validationCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code.'**
+  String get validationCode;
+
+  /// No description provided for @signInTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInTitle;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'One account for every business you work with.'**
+  String get signInSubtitle;
+
+  /// No description provided for @signInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInButton;
+
+  /// No description provided for @signInForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get signInForgot;
+
+  /// No description provided for @signInCreateAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet? Create one'**
+  String get signInCreateAccount;
+
+  /// No description provided for @signInWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to a workspace'**
+  String get signInWorkspace;
+
+  /// No description provided for @signInWorkspaceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'If a company gave you a workspace name and a password.'**
+  String get signInWorkspaceHint;
+
+  /// No description provided for @signInBrowse.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse businesses'**
+  String get signInBrowse;
+
+  /// No description provided for @signInInvitation.
+  ///
+  /// In en, this message translates to:
+  /// **'I have an invitation'**
+  String get signInInvitation;
+
+  /// No description provided for @createAccountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an account'**
+  String get createAccountTitle;
+
+  /// No description provided for @createAccountButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccountButton;
+
+  /// No description provided for @createAccountHaveOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
+  String get createAccountHaveOne;
+
+  /// No description provided for @verifyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your e-mail'**
+  String get verifyTitle;
+
+  /// No description provided for @verifyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 6-digit code we sent to {email}.'**
+  String verifyBody(String email);
+
+  /// No description provided for @verifyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verifyButton;
+
+  /// No description provided for @verifyResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get verifyResend;
+
+  /// No description provided for @verifyResent.
+  ///
+  /// In en, this message translates to:
+  /// **'If this address has an account, a new code is on its way.'**
+  String get verifyResent;
+
+  /// No description provided for @verifyLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get verifyLater;
+
+  /// No description provided for @verifyDone.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail verified.'**
+  String get verifyDone;
+
+  /// No description provided for @forgotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password'**
+  String get forgotTitle;
+
+  /// No description provided for @forgotBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your e-mail and we will send you a code to choose a new password.'**
+  String get forgotBody;
+
+  /// No description provided for @forgotSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send code'**
+  String get forgotSend;
+
+  /// No description provided for @resetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a new password'**
+  String get resetTitle;
+
+  /// No description provided for @resetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code we sent to {email} and your new password.'**
+  String resetBody(String email);
+
+  /// No description provided for @resetButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Set password'**
+  String get resetButton;
+
+  /// No description provided for @resetDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Password changed. Sign in with the new one.'**
+  String get resetDone;
+
+  /// No description provided for @navDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'Directory'**
+  String get navDirectory;
+
+  /// No description provided for @navMyBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'My businesses'**
+  String get navMyBusinesses;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get navAccount;
+
+  /// No description provided for @directoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Businesses'**
+  String get directoryTitle;
+
+  /// No description provided for @directorySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by name or city'**
+  String get directorySearch;
+
+  /// No description provided for @directoryAllKinds.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get directoryAllKinds;
+
+  /// No description provided for @directoryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No business matches.'**
+  String get directoryEmpty;
+
+  /// No description provided for @kindWeddings.
+  ///
+  /// In en, this message translates to:
+  /// **'Weddings'**
+  String get kindWeddings;
+
+  /// No description provided for @kindCorporateEvents.
+  ///
+  /// In en, this message translates to:
+  /// **'Corporate events'**
+  String get kindCorporateEvents;
+
+  /// No description provided for @kindConcerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Concerts'**
+  String get kindConcerts;
+
+  /// No description provided for @kindVenues.
+  ///
+  /// In en, this message translates to:
+  /// **'Venues'**
+  String get kindVenues;
+
+  /// No description provided for @kindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get kindOther;
+
+  /// No description provided for @businessSendMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a message'**
+  String get businessSendMessage;
+
+  /// No description provided for @businessMessageField.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get businessMessageField;
+
+  /// No description provided for @businessMessageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What are you planning? Dates, number of guests…'**
+  String get businessMessageHint;
+
+  /// No description provided for @businessPhoneField.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone (optional)'**
+  String get businessPhoneField;
+
+  /// No description provided for @businessSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get businessSend;
+
+  /// No description provided for @businessSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Message sent. The business will get back to you.'**
+  String get businessSent;
+
+  /// No description provided for @businessVerifyFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify your e-mail to send a message.'**
+  String get businessVerifyFirst;
+
+  /// No description provided for @businessVerifyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify now'**
+  String get businessVerifyNow;
+
+  /// No description provided for @businessSignInToMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to send this business a message.'**
+  String get businessSignInToMessage;
+
+  /// No description provided for @businessOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get businessOpen;
+
+  /// No description provided for @myBusinessesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My businesses'**
+  String get myBusinessesTitle;
+
+  /// No description provided for @myBusinessesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not linked to any business yet. Find one in the directory, or accept an invitation.'**
+  String get myBusinessesEmpty;
+
+  /// No description provided for @levelInterested.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get levelInterested;
+
+  /// No description provided for @levelClient.
+  ///
+  /// In en, this message translates to:
+  /// **'Client'**
+  String get levelClient;
+
+  /// No description provided for @levelEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Access ended'**
+  String get levelEnded;
+
+  /// No description provided for @levelUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get levelUnknown;
+
+  /// No description provided for @invitationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'I have an invitation'**
+  String get invitationTitle;
+
+  /// No description provided for @invitationPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste the code from the invitation e-mail.'**
+  String get invitationPasteHint;
+
+  /// No description provided for @invitationField.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation code'**
+  String get invitationField;
+
+  /// No description provided for @invitationFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the invitation'**
+  String get invitationFind;
+
+  /// No description provided for @invitationFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'{business} invited you'**
+  String invitationFrom(String business);
+
+  /// No description provided for @invitationSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {email}'**
+  String invitationSentTo(String email);
+
+  /// No description provided for @invitationAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get invitationAccept;
+
+  /// No description provided for @invitationAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation accepted.'**
+  String get invitationAccepted;
+
+  /// No description provided for @invitationExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation has expired.'**
+  String get invitationExpired;
+
+  /// No description provided for @invitationAlreadyAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation was already accepted.'**
+  String get invitationAlreadyAccepted;
+
+  /// No description provided for @invitationSignInFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account to accept it.'**
+  String get invitationSignInFirst;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTitle;
+
+  /// No description provided for @accountVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail verified'**
+  String get accountVerified;
+
+  /// No description provided for @accountNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail not verified'**
+  String get accountNotVerified;
+
+  /// No description provided for @accountVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify e-mail'**
+  String get accountVerify;
+
+  /// No description provided for @accountLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get accountLanguage;
+
+  /// No description provided for @accountSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOut;
+
+  /// No description provided for @portalEventsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No events yet.'**
+  String get portalEventsEmpty;
+
+  /// No description provided for @eventsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Events'**
+  String get eventsTitle;
+
+  /// No description provided for @eventUntitled.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled event'**
+  String get eventUntitled;
+
+  /// No description provided for @eventStateHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Held'**
+  String get eventStateHeld;
+
+  /// No description provided for @eventStateConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed'**
+  String get eventStateConfirmed;
+
+  /// No description provided for @eventStateReleased.
+  ///
+  /// In en, this message translates to:
+  /// **'Released'**
+  String get eventStateReleased;
+
+  /// No description provided for @eventHeldUntil.
+  ///
+  /// In en, this message translates to:
+  /// **'Held until {date}'**
+  String eventHeldUntil(String date);
+
+  /// No description provided for @eventSeatedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{seated}/{guests} seated'**
+  String eventSeatedOf(int seated, int guests);
+
+  /// No description provided for @eventCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 seat} other{{count} seats}}'**
+  String eventCapacity(int count);
+
+  /// No description provided for @eventTabPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get eventTabPlan;
+
+  /// No description provided for @eventTabGuests.
+  ///
+  /// In en, this message translates to:
+  /// **'Guests'**
+  String get eventTabGuests;
+
+  /// No description provided for @eventTabSeating.
+  ///
+  /// In en, this message translates to:
+  /// **'Seating'**
+  String get eventTabSeating;
+
+  /// No description provided for @eventNoPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'This event has no floor plan.'**
+  String get eventNoPlan;
+
+  /// No description provided for @eventReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This event can be read, not changed.'**
+  String get eventReadOnly;
+
+  /// No description provided for @planEditHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a piece of furniture to select it, then drag it to move it.'**
+  String get planEditHint;
+
+  /// No description provided for @planAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add furniture'**
+  String get planAdd;
+
+  /// No description provided for @planRotateLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate left'**
+  String get planRotateLeft;
+
+  /// No description provided for @planRotateRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate right'**
+  String get planRotateRight;
+
+  /// No description provided for @planRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get planRemove;
+
+  /// No description provided for @planSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save plan'**
+  String get planSave;
+
+  /// No description provided for @planDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard changes'**
+  String get planDiscard;
+
+  /// No description provided for @planSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan saved.'**
+  String get planSaved;
+
+  /// No description provided for @planUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsaved changes'**
+  String get planUnsaved;
+
+  /// No description provided for @planPaletteEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This business has no furniture to add.'**
+  String get planPaletteEmpty;
+
+  /// No description provided for @planSoldSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'This change removes sold seats ({seats}). Ask the business to move those sales first.'**
+  String planSoldSeat(String seats);
+
+  /// No description provided for @planUnseatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Guests lose their seats'**
+  String get planUnseatTitle;
+
+  /// No description provided for @planUnseatBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{One guest sits on a seat this change removes.} other{{count} guests sit on seats this change removes.}}'**
+  String planUnseatBody(int count);
+
+  /// No description provided for @planUnseatKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get planUnseatKeep;
+
+  /// No description provided for @planUnseatConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Save and unseat them'**
+  String get planUnseatConfirm;
+
+  /// No description provided for @planUnseatKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Not saved: no guest was unseated.'**
+  String get planUnseatKept;
+
+  /// No description provided for @planConflictTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan changed'**
+  String get planConflictTitle;
+
+  /// No description provided for @planConflictBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Someone saved this plan while you were editing. Reload to see their version; your changes here will be lost.'**
+  String get planConflictBody;
+
+  /// No description provided for @planConflictBodyBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} saved this plan while you were editing. Reload to see their version; your changes here will be lost.'**
+  String planConflictBodyBy(String name);
+
+  /// No description provided for @planReload.
+  ///
+  /// In en, this message translates to:
+  /// **'Reload'**
+  String get planReload;
+
+  /// No description provided for @categoryTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Tables'**
+  String get categoryTable;
+
+  /// No description provided for @categoryRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows'**
+  String get categoryRow;
+
+  /// No description provided for @categorySeating.
+  ///
+  /// In en, this message translates to:
+  /// **'Seating'**
+  String get categorySeating;
+
+  /// No description provided for @categoryShape.
+  ///
+  /// In en, this message translates to:
+  /// **'Shapes'**
+  String get categoryShape;
+
+  /// No description provided for @categoryStructure.
+  ///
+  /// In en, this message translates to:
+  /// **'Structure'**
+  String get categoryStructure;
+
+  /// No description provided for @categoryZone.
+  ///
+  /// In en, this message translates to:
+  /// **'Zones'**
+  String get categoryZone;
+
+  /// No description provided for @categoryService.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get categoryService;
+
+  /// No description provided for @categoryDecor.
+  ///
+  /// In en, this message translates to:
+  /// **'Decor'**
+  String get categoryDecor;
+
+  /// No description provided for @categoryMarker.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers'**
+  String get categoryMarker;
+
+  /// No description provided for @categoryAnnotation.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get categoryAnnotation;
+
+  /// No description provided for @categoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get categoryOther;
+
+  /// No description provided for @seatFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get seatFree;
+
+  /// No description provided for @seatMine.
+  ///
+  /// In en, this message translates to:
+  /// **'My guest'**
+  String get seatMine;
+
+  /// No description provided for @seatTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Taken'**
+  String get seatTaken;
+
+  /// No description provided for @seatLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat {seat}'**
+  String seatLabel(String seat);
+
+  /// No description provided for @seatTakenBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This seat is taken.'**
+  String get seatTakenBody;
+
+  /// No description provided for @seatChooseGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Who sits here?'**
+  String get seatChooseGuest;
+
+  /// No description provided for @seatEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty the seat'**
+  String get seatEmpty;
+
+  /// No description provided for @seatSeated.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest seated.'**
+  String get seatSeated;
+
+  /// No description provided for @seatEmptied.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat emptied.'**
+  String get seatEmptied;
+
+  /// No description provided for @seatSeatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sits at {seat}.'**
+  String seatSeatedAt(String name, String seat);
+
+  /// No description provided for @seatNotSeated.
+  ///
+  /// In en, this message translates to:
+  /// **'Not seated'**
+  String get seatNotSeated;
+
+  /// No description provided for @seatAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat…'**
+  String get seatAction;
+
+  /// No description provided for @seatUnseat.
+  ///
+  /// In en, this message translates to:
+  /// **'Unseat'**
+  String get seatUnseat;
+
+  /// No description provided for @seatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat {name}'**
+  String seatTitle(String name);
+
+  /// No description provided for @seatLabelField.
+  ///
+  /// In en, this message translates to:
+  /// **'Seat label'**
+  String get seatLabelField;
+
+  /// No description provided for @seatLabelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'As the plan prints it: C12 in a row, 7 · 4 at table 7.'**
+  String get seatLabelHint;
+
+  /// No description provided for @seatUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'No seat is labelled {labels}.'**
+  String seatUnknown(String labels);
+
+  /// No description provided for @seatAmbiguous.
+  ///
+  /// In en, this message translates to:
+  /// **'Several seats answer to {labels}. Ask the business to label them differently.'**
+  String seatAmbiguous(String labels);
+
+  /// No description provided for @seatLabelTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'{labels} is taken.'**
+  String seatLabelTaken(String labels);
+
+  /// No description provided for @seatOneSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the label of one seat.'**
+  String get seatOneSeat;
+
+  /// No description provided for @seatingNoGuests.
+  ///
+  /// In en, this message translates to:
+  /// **'Add guests first, in the Guests tab.'**
+  String get seatingNoGuests;
+
+  /// No description provided for @seatingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a seat to choose who sits there.'**
+  String get seatingHint;
+
+  /// No description provided for @guestsCounter.
+  ///
+  /// In en, this message translates to:
+  /// **'{guests} guests · {seated} seated'**
+  String guestsCounter(int guests, int seated);
+
+  /// No description provided for @guestsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add guest'**
+  String get guestsAdd;
+
+  /// No description provided for @guestsEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit guest'**
+  String get guestsEdit;
+
+  /// No description provided for @guestsPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a list'**
+  String get guestsPaste;
+
+  /// No description provided for @guestsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search a guest or a group'**
+  String get guestsSearch;
+
+  /// No description provided for @guestsNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No guests yet.'**
+  String get guestsNone;
+
+  /// No description provided for @guestsNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No guest matches.'**
+  String get guestsNoMatch;
+
+  /// No description provided for @guestName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get guestName;
+
+  /// No description provided for @guestGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get guestGroup;
+
+  /// No description provided for @guestGroupHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A family or a party, to seat them together.'**
+  String get guestGroupHint;
+
+  /// No description provided for @guestTags.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs'**
+  String get guestTags;
+
+  /// No description provided for @guestAllergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies and diet'**
+  String get guestAllergy;
+
+  /// No description provided for @guestRsvp.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get guestRsvp;
+
+  /// No description provided for @guestsPasteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a guest list'**
+  String get guestsPasteTitle;
+
+  /// No description provided for @guestsPasteField.
+  ///
+  /// In en, this message translates to:
+  /// **'Names'**
+  String get guestsPasteField;
+
+  /// No description provided for @guestsPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One name per line.'**
+  String get guestsPasteHint;
+
+  /// No description provided for @guestsPasteGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Group for all of them (optional)'**
+  String get guestsPasteGroup;
+
+  /// No description provided for @guestsPasteCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 name} other{{count} names}}'**
+  String guestsPasteCount(int count);
+
+  /// No description provided for @guestsPasteAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add guests'**
+  String get guestsPasteAdd;
+
+  /// No description provided for @guestsAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 guest added.} other{{count} guests added.}}'**
+  String guestsAdded(int count);
+
+  /// No description provided for @guestRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest removed.'**
+  String get guestRemoved;
+
+  /// No description provided for @guestDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this guest?'**
+  String get guestDeleteTitle;
+
+  /// No description provided for @guestDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} leaves the guest list, and their seat is freed.'**
+  String guestDeleteBody(String name);
+
+  /// No description provided for @tagChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Child'**
+  String get tagChild;
+
+  /// No description provided for @tagVegetarian.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegetarian'**
+  String get tagVegetarian;
+
+  /// No description provided for @tagVegan.
+  ///
+  /// In en, this message translates to:
+  /// **'Vegan'**
+  String get tagVegan;
+
+  /// No description provided for @tagAccessibleSeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessible seat'**
+  String get tagAccessibleSeat;
+
+  /// No description provided for @tagHighChair.
+  ///
+  /// In en, this message translates to:
+  /// **'High chair'**
+  String get tagHighChair;
+
+  /// No description provided for @rsvpPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting reply'**
+  String get rsvpPending;
+
+  /// No description provided for @rsvpYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Attending'**
+  String get rsvpYes;
+
+  /// No description provided for @rsvpNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not attending'**
+  String get rsvpNo;
+
+  /// No description provided for @homeWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome!'**
+  String get homeWelcome;
+
+  /// No description provided for @homeWelcomeTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to {workspace}!'**
+  String homeWelcomeTo(String workspace);
+
+  /// No description provided for @homeChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where to start.'**
+  String get homeChoose;
+
+  /// No description provided for @homeOpenChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Open chats'**
+  String get homeOpenChats;
+
+  /// No description provided for @homeGroupChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Group chat'**
+  String get homeGroupChat;
+
+  /// No description provided for @homeJoinChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Join a chat'**
+  String get homeJoinChat;
+
+  /// No description provided for @homeChatId.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat ID (optional)'**
+  String get homeChatId;
+
+  /// No description provided for @homeChatIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 550e8400-e29b-41d4-a716-446655440000 (leave empty to start a new one)'**
+  String get homeChatIdHint;
+
+  /// No description provided for @homeOtherUserId.
+  ///
+  /// In en, this message translates to:
+  /// **'Other user\'s ID (when there is no chat ID)'**
+  String get homeOtherUserId;
+
+  /// No description provided for @homeOtherUserIdHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1, 2, 3…'**
+  String get homeOtherUserIdHint;
+
+  /// No description provided for @homeOtherUserType.
+  ///
+  /// In en, this message translates to:
+  /// **'Other user\'s type'**
+  String get homeOtherUserType;
+
+  /// No description provided for @homeOtherUserTypeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. admin, user'**
+  String get homeOtherUserTypeHint;
+
+  /// No description provided for @homeJoin.
+  ///
+  /// In en, this message translates to:
+  /// **'Join'**
+  String get homeJoin;
+
+  /// No description provided for @homeProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get homeProfile;
+
+  /// No description provided for @homeSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get homeSignOut;
+
+  /// No description provided for @homeSignOutError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not sign out: {error}'**
+  String homeSignOutError(String error);
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'es', 'fr', 'pt'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'es':
+      return AppLocalizationsEs();
+    case 'fr':
+      return AppLocalizationsFr();
+    case 'pt':
+      return AppLocalizationsPt();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

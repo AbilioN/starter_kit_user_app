@@ -7,9 +7,36 @@ import '../../features/chat/presentation/pages/chat_page.dart';
 import '../../features/chat/presentation/pages/chats_page.dart';
 import '../../features/auth/presentation/pages/forgot_password_page.dart';
 import '../../features/auth/presentation/pages/profile_page.dart';
+import '../../features/account/presentation/pages/account_password_pages.dart';
+import '../../features/account/presentation/pages/create_account_page.dart';
+import '../../features/account/presentation/pages/sign_in_page.dart';
+import '../../features/account/presentation/pages/verify_email_page.dart';
+import '../../features/businesses/domain/entities/business_link.dart';
+import '../../features/businesses/presentation/pages/hub_page.dart';
+import '../../features/businesses/presentation/pages/invitation_page.dart';
+import '../../features/directory/domain/entities/business.dart' show Business;
+import '../../features/directory/presentation/pages/business_page.dart';
+import '../../features/directory/presentation/pages/directory_page.dart';
+import '../../features/portal/domain/entities/portal_entities.dart';
+import '../../features/portal/presentation/pages/business_portal_page.dart';
+import '../../features/portal/presentation/pages/event_page.dart';
+import '../l10n/l10n.dart';
 
 class AppRouter {
+  /// Lets the app react to the session ending from anywhere, without a
+  /// BuildContext under the Navigator.
+  static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+  static final GlobalKey<ScaffoldMessengerState> messengerKey = GlobalKey<ScaffoldMessengerState>();
+
   static const String splash = '/';
+
+  /// The platform account's entry: sign in, create an account, or browse.
+  static const String welcome = '/welcome';
+
+  /// Signed in to the platform: directory, my businesses, account.
+  static const String hub = '/hub';
+
+  /// The legacy workspace + password login ("Sign in to a workspace").
   static const String login = '/login';
   static const String register = '/register';
   static const String home = '/home';
@@ -20,6 +47,10 @@ class AppRouter {
 
   static Route<dynamic> generateRoute(RouteSettings settings) {
     switch (settings.name) {
+      case welcome:
+        return MaterialPageRoute(settings: settings, builder: (_) => const SignInPage());
+      case hub:
+        return MaterialPageRoute(settings: settings, builder: (_) => const HubPage());
       case splash:
         return MaterialPageRoute(
           builder: (_) => const SplashPage(),
@@ -64,9 +95,10 @@ class AppRouter {
         );
       default:
         return MaterialPageRoute(
-          builder: (_) => const Scaffold(
+          builder: (context) => Scaffold(
+            appBar: AppBar(),
             body: Center(
-              child: Text('Página não encontrada'),
+              child: Text(context.l10n.pageNotFound),
             ),
           ),
         );
@@ -117,4 +149,52 @@ class AppRouter {
   static void navigateToProfile(BuildContext context) {
     Navigator.of(context).pushNamed(profile);
   }
-} 
+
+  // The platform account and the customer portal (root docs/29 §6).
+
+  /// Back to the entry screen, dropping everything above it.
+  static void backToEntry(BuildContext context) {
+    Navigator.of(context).pushNamedAndRemoveUntil(welcome, (_) => false);
+  }
+
+  static Future<T?> _push<T>(BuildContext context, Widget page, {bool replace = false}) {
+    final route = MaterialPageRoute<T>(builder: (_) => page);
+    final nav = Navigator.of(context);
+    return replace ? nav.pushReplacement<T, Object?>(route) : nav.push<T>(route);
+  }
+
+  static Future<void> openCreateAccount(BuildContext context, {String? name, String? email}) =>
+      _push(context, CreateAccountPage(name: name, email: email));
+
+  static Future<void> openAccountForgotPassword(BuildContext context, {String? email}) =>
+      _push(context, AccountForgotPasswordPage(email: email));
+
+  static Future<Object?> openVerifyEmail(
+    BuildContext context, {
+    required String email,
+    bool sendOnOpen = false,
+    bool replace = false,
+  }) =>
+      _push(context, VerifyEmailPage(email: email, sendOnOpen: sendOnOpen), replace: replace);
+
+  /// Answers the [BusinessLink] when the invitation was accepted.
+  static Future<Object?> openInvitation(BuildContext context, {String? token}) =>
+      _push(context, InvitationPage(token: token));
+
+  /// The directory on its own screen, for browsing before signing in.
+  static Future<void> openDirectory(BuildContext context) => _push(context, const DirectoryPage(standalone: true));
+
+  static Future<void> openBusiness(BuildContext context, String tenant, {Business? known}) =>
+      _push(context, BusinessPage(tenant: tenant, known: known));
+
+  static Future<void> openBusinessPortal(BuildContext context, BusinessLink link) =>
+      _push(context, BusinessPortalPage(link: link));
+
+  static Future<void> openEvent(
+    BuildContext context, {
+    required String tenant,
+    required PortalEvent event,
+    String? primaryColor,
+  }) =>
+      _push(context, EventPage(tenant: tenant, event: event, primaryColor: primaryColor));
+}

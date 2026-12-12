@@ -1,0 +1,81 @@
+import '../../../../core/utils/json_read.dart';
+import '../../../floor_plan/data/models/plan_document_model.dart';
+import '../../../floor_plan/domain/entities/element_type.dart';
+import '../../../floor_plan/domain/entities/plan_document.dart';
+import '../../domain/entities/portal_entities.dart';
+import '../models/portal_models.dart';
+import '../portal/portal_client.dart';
+
+/// The portal API's endpoints (root docs/29 §5.7). A change answers with the
+/// event as it now is: the server's own detail when it sends one, otherwise
+/// the detail read right after.
+class PortalRemoteDataSource {
+  final PortalClient _client;
+
+  PortalRemoteDataSource(this._client);
+
+  Future<PortalMe> me(String tenant) async => PortalMeModel.fromJson(await _client.get(tenant, '/me'));
+
+  Future<List<HomeSection>> home(String tenant) async => HomeModel.fromJson(await _client.get(tenant, '/home'));
+
+  Future<List<PortalEvent>> events(String tenant) async =>
+      PortalEventModel.listFromJson(await _client.get(tenant, '/events'));
+
+  Future<EventDetail> event(String tenant, String eventId) async =>
+      EventDetailModel.fromJson(await _client.get(tenant, '/events/${_seg(eventId)}'));
+
+  Future<EventDetail> addGuests(String tenant, String eventId, List<GuestDraft> guests) async {
+    final body = await _client.post(tenant, '/events/${_seg(eventId)}/guests', {
+      'guests': [for (final g in guests) GuestModel.draftToJson(g)],
+    });
+    return _detailOrReload(tenant, eventId, body);
+  }
+
+  Future<EventDetail> updateGuest(String tenant, String eventId, String guestId, GuestDraft guest) async {
+    final body = await _client.patch(tenant, '/guests/${_seg(guestId)}', GuestModel.draftToJson(guest));
+    return _detailOrReload(tenant, eventId, body);
+  }
+
+  Future<EventDetail> deleteGuest(String tenant, String eventId, String guestId) async {
+    final body = await _client.delete(tenant, '/guests/${_seg(guestId)}');
+    return _detailOrReload(tenant, eventId, body);
+  }
+
+  Future<EventDetail> setSeat(String tenant, String eventId, String seatId, String? guestId) async {
+    final body = await _client.put(tenant, '/events/${_seg(eventId)}/seats/${_seg(seatId)}', {'guest_id': guestId});
+    return _detailOrReload(tenant, eventId, body);
+  }
+
+  Future<List<ElementType>> elementTypes(String tenant) async {
+    final body = await _client.get(tenant, '/element-types');
+    final rows = body is Map ? asList(body['data'] ?? body['types']) : asList(body);
+    return [
+      for (final row in rows)
+        if (asMapOrNull(row) != null) ElementTypeModel.fromJson(row),
+    ];
+  }
+
+  Future<EventDetail> savePlan(
+    String tenant,
+    String eventId, {
+    required int baseVersion,
+    required PlanDocument document,
+    int? structureVersion,
+    bool unseatConfirmed = false,
+  }) async {
+    final body = await _client.put(tenant, '/events/${_seg(eventId)}/plan', {
+      'base_version': baseVersion,
+      'document': PlanDocumentModel.toJson(document),
+      if (structureVersion != null) 'structure_version': structureVersion,
+      if (unseatConfirmed) 'unseat_confirmed': true,
+    });
+    return _detailOrReload(tenant, eventId, body);
+  }
+
+  Future<EventDetail> _detailOrReload(String tenant, String eventId, dynamic body) async {
+    if (EventDetailModel.looksLikeDetail(body)) return EventDetailModel.fromJson(body);
+    return event(tenant, eventId);
+  }
+
+  static String _seg(String value) => Uri.encodeComponent(value);
+}

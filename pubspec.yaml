@@ -60,6 +60,11 @@ dependencies:
   # Code Generation
   json_annotation: ^4.8.1
   freezed_annotation: ^2.4.1
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+  path_drawing: ^1.0.1
+  flutter_secure_storage: ^10.3.4
 
 dev_dependencies:
   flutter_test:
@@ -90,6 +95,10 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # UI copy lives in lib/l10n/*.arb (en, pt, es, fr); `flutter pub get` and
+  # `flutter run` regenerate AppLocalizations from them (see l10n.yaml).
+  generate: true
 
   # To add assets to your application, add an assets section, like this:
   # assets:

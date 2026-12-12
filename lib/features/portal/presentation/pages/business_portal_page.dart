@@ -1,0 +1,112 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../../../core/di/injection.dart';
+import '../../../../core/l10n/l10n.dart';
+import '../../../../core/routes/app_router.dart';
+import '../../../../core/widgets/brand.dart';
+import '../../../businesses/domain/entities/business_link.dart';
+import '../../domain/entities/portal_entities.dart';
+import '../bloc/business_home_cubit.dart';
+import '../widgets/event_card.dart';
+
+/// Inside a business, branded with its colour and logo (root docs/29 §6.4):
+/// the sections the server describes, in its order.
+class BusinessPortalPage extends StatelessWidget {
+  final BusinessLink link;
+
+  const BusinessPortalPage({super.key, required this.link});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => getIt<BusinessHomeCubit>(param1: link.tenant)..load(),
+      child: BusinessPortalView(link: link),
+    );
+  }
+}
+
+class BusinessPortalView extends StatelessWidget {
+  final BusinessLink link;
+
+  const BusinessPortalView({super.key, required this.link});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<BusinessHomeCubit, BusinessHomeState>(
+      builder: (context, state) {
+        final me = state.home?.me;
+        final name = (me?.business.name.isNotEmpty ?? false) ? me!.business.name : link.business.name;
+        return BrandTheme(
+          primaryColor: me?.business.primaryColor ?? link.business.primaryColor,
+          child: Builder(
+            builder: (context) => Scaffold(
+              appBar: AppBar(
+                titleSpacing: 0,
+                title: Row(
+                  children: [
+                    BrandLogo(url: me?.business.logoUrl ?? link.business.logoUrl, name: name, size: 32),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(name, overflow: TextOverflow.ellipsis)),
+                  ],
+                ),
+              ),
+              body: RefreshIndicator(
+                onRefresh: () => context.read<BusinessHomeCubit>().load(),
+                child: _body(context, state),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _body(BuildContext context, BusinessHomeState state) {
+    final l10n = context.l10n;
+    final home = state.home;
+    if (home == null) {
+      if (state.loading) return const Center(child: CircularProgressIndicator());
+      return ListView(
+        padding: const EdgeInsets.all(24),
+        children: [
+          Text(state.failure == null ? '' : failureText(l10n, state.failure!), textAlign: TextAlign.center),
+          TextButton(onPressed: () => context.read<BusinessHomeCubit>().load(), child: Text(l10n.commonRetry)),
+        ],
+      );
+    }
+
+    // Render the section types this app knows, in the server's order. With
+    // no sections at all the events are still shown: they are the portal.
+    final sections = home.sections.isEmpty
+        ? [HomeSection(type: HomeSection.events, title: l10n.eventsTitle, count: home.events.length)]
+        : home.sections;
+    final children = <Widget>[];
+    for (final section in sections) {
+      if (section.type != HomeSection.events) continue;
+      children.add(Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Text(
+          section.title.isEmpty ? l10n.eventsTitle : section.title,
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+      ));
+      if (home.events.isEmpty) {
+        children.add(Padding(padding: const EdgeInsets.all(16), child: Text(l10n.portalEventsEmpty)));
+      }
+      for (final event in home.events) {
+        children.add(Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+          child: EventCard(
+            event: event,
+            onTap: () async {
+              await AppRouter.openEvent(context, tenant: link.tenant, event: event, primaryColor: link.business.primaryColor);
+              if (context.mounted) context.read<BusinessHomeCubit>().load();
+            },
+          ),
+        ));
+      }
+    }
+    return ListView(physics: const AlwaysScrollableScrollPhysics(), children: children);
+  }
+}

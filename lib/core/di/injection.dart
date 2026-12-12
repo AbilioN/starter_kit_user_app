@@ -27,6 +27,7 @@ import '../../features/chat/domain/usecases/get_chats_usecase.dart';
 import '../../features/chat/domain/usecases/get_chat_messages_usecase.dart';
 import '../../features/chat/presentation/bloc/chats_bloc.dart';
 import '../services/chat_service.dart';
+import 'portal_injection.dart';
 
 final getIt = GetIt.instance;
 
@@ -153,4 +154,7 @@ Future<void> configureDependencies() async {
     getIt<HttpService>(),
     getIt<TokenService>(),
   );
+
+  // The platform account and the customer portal (root docs/29 §6).
+  configurePortalDependencies(getIt);
 } 

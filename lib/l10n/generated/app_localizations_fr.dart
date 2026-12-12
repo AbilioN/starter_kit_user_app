@@ -1,0 +1,788 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for French (`fr`).
+class AppLocalizationsFr extends AppLocalizations {
+  AppLocalizationsFr([String locale = 'fr']) : super(locale);
+
+  @override
+  String get appTitle => 'Starter Kit';
+
+  @override
+  String get commonCancel => 'Annuler';
+
+  @override
+  String get commonSave => 'Enregistrer';
+
+  @override
+  String get commonSaved => 'Enregistré.';
+
+  @override
+  String get commonRetry => 'Réessayer';
+
+  @override
+  String get commonClose => 'Fermer';
+
+  @override
+  String get commonDelete => 'Supprimer';
+
+  @override
+  String get commonEdit => 'Modifier';
+
+  @override
+  String get commonBack => 'Retour';
+
+  @override
+  String get pageNotFound => 'Page introuvable';
+
+  @override
+  String get errorGeneric => 'Une erreur s\'est produite. Réessayez.';
+
+  @override
+  String get errorNetwork =>
+      'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.';
+
+  @override
+  String get errorSessionEnded => 'Votre session a pris fin. Reconnectez-vous.';
+
+  @override
+  String get errorInvalidCredentials => 'E-mail ou mot de passe incorrect.';
+
+  @override
+  String get errorEmailTaken => 'Un compte existe déjà avec cet e-mail.';
+
+  @override
+  String get errorInvalidCode => 'Ce code n\'est pas bon, ou il a expiré.';
+
+  @override
+  String get errorEmailNotVerified => 'Vérifiez d\'abord votre e-mail.';
+
+  @override
+  String get errorNotAClient =>
+      'Cette entreprise ne vous a pas encore ouvert son portail.';
+
+  @override
+  String get errorInvitationExpired =>
+      'Cette invitation a expiré. Demandez-en une nouvelle à l\'entreprise.';
+
+  @override
+  String get errorInvitationUsed =>
+      'Cette invitation a déjà été acceptée par un autre compte.';
+
+  @override
+  String get errorContactLinked =>
+      'Cette invitation appartient à quelqu\'un déjà lié à un autre compte.';
+
+  @override
+  String get errorAccountLinked =>
+      'Votre compte est déjà lié à un autre contact dans cette entreprise.';
+
+  @override
+  String get errorNotFound => 'Introuvable.';
+
+  @override
+  String get errorInvitationNotFound =>
+      'Cette invitation n’existe pas. Vérifiez le code et réessayez.';
+
+  @override
+  String get errorBusinessNotFound =>
+      'Cette entreprise n’est pas dans l’annuaire.';
+
+  @override
+  String get errorTooManyRequests =>
+      'Trop de tentatives. Patientez un instant et réessayez.';
+
+  @override
+  String get errorReleased =>
+      'Cet événement a été libéré : il peut être consulté, pas modifié.';
+
+  @override
+  String get errorNotAdaptable => 'Cet espace ne peut pas être réaménagé.';
+
+  @override
+  String get errorSeatTaken => 'Cette place est déjà prise.';
+
+  @override
+  String errorTooManyGuests(int max) {
+    return 'Au plus $max noms à la fois.';
+  }
+
+  @override
+  String get errorInvalidMessage =>
+      'Écrivez un message d\'au plus 2000 caractères.';
+
+  @override
+  String get fieldName => 'Nom';
+
+  @override
+  String get fieldEmail => 'E-mail';
+
+  @override
+  String get fieldPassword => 'Mot de passe';
+
+  @override
+  String get fieldNewPassword => 'Nouveau mot de passe';
+
+  @override
+  String get fieldCode => 'Code';
+
+  @override
+  String get validationRequired => 'Obligatoire';
+
+  @override
+  String get validationEmail => 'Saisissez un e-mail valide.';
+
+  @override
+  String get validationPasswordMin => 'Au moins 8 caractères.';
+
+  @override
+  String get validationCode => 'Saisissez le code à 6 chiffres.';
+
+  @override
+  String get signInTitle => 'Connexion';
+
+  @override
+  String get signInSubtitle =>
+      'Un seul compte pour toutes les entreprises avec qui vous travaillez.';
+
+  @override
+  String get signInButton => 'Se connecter';
+
+  @override
+  String get signInForgot => 'Mot de passe oublié ?';
+
+  @override
+  String get signInCreateAccount => 'Pas encore de compte ? Créez-en un';
+
+  @override
+  String get signInWorkspace => 'Se connecter à un espace de travail';
+
+  @override
+  String get signInWorkspaceHint =>
+      'Si une entreprise vous a donné un nom d\'espace de travail et un mot de passe.';
+
+  @override
+  String get signInBrowse => 'Parcourir les entreprises';
+
+  @override
+  String get signInInvitation => 'J\'ai une invitation';
+
+  @override
+  String get createAccountTitle => 'Créer un compte';
+
+  @override
+  String get createAccountButton => 'Créer le compte';
+
+  @override
+  String get createAccountHaveOne => 'Déjà un compte ? Connectez-vous';
+
+  @override
+  String get verifyTitle => 'Vérifiez votre e-mail';
+
+  @override
+  String verifyBody(String email) {
+    return 'Saisissez le code à 6 chiffres envoyé à $email.';
+  }
+
+  @override
+  String get verifyButton => 'Vérifier';
+
+  @override
+  String get verifyResend => 'Envoyer un nouveau code';
+
+  @override
+  String get verifyResent =>
+      'Si cette adresse a un compte, un nouveau code est en route.';
+
+  @override
+  String get verifyLater => 'Plus tard';
+
+  @override
+  String get verifyDone => 'E-mail vérifié.';
+
+  @override
+  String get forgotTitle => 'Mot de passe oublié';
+
+  @override
+  String get forgotBody =>
+      'Saisissez votre e-mail et nous vous enverrons un code pour choisir un nouveau mot de passe.';
+
+  @override
+  String get forgotSend => 'Envoyer le code';
+
+  @override
+  String get resetTitle => 'Choisissez un nouveau mot de passe';
+
+  @override
+  String resetBody(String email) {
+    return 'Saisissez le code envoyé à $email et votre nouveau mot de passe.';
+  }
+
+  @override
+  String get resetButton => 'Définir le mot de passe';
+
+  @override
+  String get resetDone =>
+      'Mot de passe modifié. Connectez-vous avec le nouveau.';
+
+  @override
+  String get navDirectory => 'Annuaire';
+
+  @override
+  String get navMyBusinesses => 'Mes entreprises';
+
+  @override
+  String get navAccount => 'Compte';
+
+  @override
+  String get directoryTitle => 'Entreprises';
+
+  @override
+  String get directorySearch => 'Chercher par nom ou ville';
+
+  @override
+  String get directoryAllKinds => 'Toutes';
+
+  @override
+  String get directoryEmpty => 'Aucune entreprise ne correspond.';
+
+  @override
+  String get kindWeddings => 'Mariages';
+
+  @override
+  String get kindCorporateEvents => 'Événements d\'entreprise';
+
+  @override
+  String get kindConcerts => 'Concerts';
+
+  @override
+  String get kindVenues => 'Lieux';
+
+  @override
+  String get kindOther => 'Autres';
+
+  @override
+  String get businessSendMessage => 'Envoyer un message';
+
+  @override
+  String get businessMessageField => 'Message';
+
+  @override
+  String get businessMessageHint =>
+      'Que préparez-vous ? Dates, nombre d\'invités…';
+
+  @override
+  String get businessPhoneField => 'Téléphone (facultatif)';
+
+  @override
+  String get businessSend => 'Envoyer';
+
+  @override
+  String get businessSent => 'Message envoyé. L\'entreprise vous recontactera.';
+
+  @override
+  String get businessVerifyFirst =>
+      'Vérifiez votre e-mail pour envoyer un message.';
+
+  @override
+  String get businessVerifyNow => 'Vérifier maintenant';
+
+  @override
+  String get businessSignInToMessage =>
+      'Connectez-vous pour envoyer un message à cette entreprise.';
+
+  @override
+  String get businessOpen => 'Ouvrir';
+
+  @override
+  String get myBusinessesTitle => 'Mes entreprises';
+
+  @override
+  String get myBusinessesEmpty =>
+      'Vous n\'êtes encore lié à aucune entreprise. Trouvez-en une dans l\'annuaire, ou acceptez une invitation.';
+
+  @override
+  String get levelInterested => 'Demande envoyée';
+
+  @override
+  String get levelClient => 'Client';
+
+  @override
+  String get levelEnded => 'Accès terminé';
+
+  @override
+  String get levelUnknown => 'En attente';
+
+  @override
+  String get invitationTitle => 'J\'ai une invitation';
+
+  @override
+  String get invitationPasteHint =>
+      'Collez le code de l\'e-mail d\'invitation.';
+
+  @override
+  String get invitationField => 'Code d\'invitation';
+
+  @override
+  String get invitationFind => 'Trouver l\'invitation';
+
+  @override
+  String invitationFrom(String business) {
+    return '$business vous a invité';
+  }
+
+  @override
+  String invitationSentTo(String email) {
+    return 'Envoyée à $email';
+  }
+
+  @override
+  String get invitationAccept => 'Accepter';
+
+  @override
+  String get invitationAccepted => 'Invitation acceptée.';
+
+  @override
+  String get invitationExpired => 'Cette invitation a expiré.';
+
+  @override
+  String get invitationAlreadyAccepted =>
+      'Cette invitation a déjà été acceptée.';
+
+  @override
+  String get invitationSignInFirst =>
+      'Connectez-vous ou créez un compte pour l\'accepter.';
+
+  @override
+  String get accountTitle => 'Compte';
+
+  @override
+  String get accountVerified => 'E-mail vérifié';
+
+  @override
+  String get accountNotVerified => 'E-mail non vérifié';
+
+  @override
+  String get accountVerify => 'Vérifier l\'e-mail';
+
+  @override
+  String get accountLanguage => 'Langue';
+
+  @override
+  String get accountSignOut => 'Se déconnecter';
+
+  @override
+  String get portalEventsEmpty => 'Pas encore d\'événements.';
+
+  @override
+  String get eventsTitle => 'Événements';
+
+  @override
+  String get eventUntitled => 'Événement sans titre';
+
+  @override
+  String get eventStateHeld => 'Option';
+
+  @override
+  String get eventStateConfirmed => 'Confirmé';
+
+  @override
+  String get eventStateReleased => 'Libéré';
+
+  @override
+  String eventHeldUntil(String date) {
+    return 'Réservé jusqu\'au $date';
+  }
+
+  @override
+  String eventSeatedOf(int seated, int guests) {
+    return '$seated/$guests placés';
+  }
+
+  @override
+  String eventCapacity(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count places',
+      one: '1 place',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get eventTabPlan => 'Plan';
+
+  @override
+  String get eventTabGuests => 'Invités';
+
+  @override
+  String get eventTabSeating => 'Placement';
+
+  @override
+  String get eventNoPlan => 'Cet événement n\'a pas de plan.';
+
+  @override
+  String get eventReadOnly => 'Cet événement peut être consulté, pas modifié.';
+
+  @override
+  String get planEditHint =>
+      'Touchez un meuble pour le sélectionner, puis faites-le glisser pour le déplacer.';
+
+  @override
+  String get planAdd => 'Ajouter du mobilier';
+
+  @override
+  String get planRotateLeft => 'Tourner à gauche';
+
+  @override
+  String get planRotateRight => 'Tourner à droite';
+
+  @override
+  String get planRemove => 'Retirer';
+
+  @override
+  String get planSave => 'Enregistrer le plan';
+
+  @override
+  String get planDiscard => 'Annuler les modifications';
+
+  @override
+  String get planSaved => 'Plan enregistré.';
+
+  @override
+  String get planUnsaved => 'Modifications non enregistrées';
+
+  @override
+  String get planPaletteEmpty =>
+      'Cette entreprise n\'a pas de mobilier à ajouter.';
+
+  @override
+  String planSoldSeat(String seats) {
+    return 'Cette modification supprime des places vendues ($seats). Demandez d\'abord à l\'entreprise de déplacer ces ventes.';
+  }
+
+  @override
+  String get planUnseatTitle => 'Des invités perdent leur place';
+
+  @override
+  String planUnseatBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count invités occupent des places que cette modification supprime.',
+      one: 'Un invité occupe une place que cette modification supprime.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planUnseatKeep => 'Continuer à modifier';
+
+  @override
+  String get planUnseatConfirm => 'Enregistrer et les déplacer';
+
+  @override
+  String get planUnseatKept =>
+      'Non enregistré : aucun invité n\'a perdu sa place.';
+
+  @override
+  String get planConflictTitle => 'Le plan a changé';
+
+  @override
+  String get planConflictBody =>
+      'Quelqu\'un a enregistré ce plan pendant que vous le modifiiez. Rechargez pour voir sa version ; vos modifications ici seront perdues.';
+
+  @override
+  String planConflictBodyBy(String name) {
+    return '$name a enregistré ce plan pendant que vous le modifiiez. Rechargez pour voir sa version ; vos modifications ici seront perdues.';
+  }
+
+  @override
+  String get planReload => 'Recharger';
+
+  @override
+  String get categoryTable => 'Tables';
+
+  @override
+  String get categoryRow => 'Rangées';
+
+  @override
+  String get categorySeating => 'Sièges';
+
+  @override
+  String get categoryShape => 'Formes';
+
+  @override
+  String get categoryStructure => 'Structure';
+
+  @override
+  String get categoryZone => 'Zones';
+
+  @override
+  String get categoryService => 'Service';
+
+  @override
+  String get categoryDecor => 'Décoration';
+
+  @override
+  String get categoryMarker => 'Repères';
+
+  @override
+  String get categoryAnnotation => 'Notes';
+
+  @override
+  String get categoryOther => 'Autres';
+
+  @override
+  String get seatFree => 'Libre';
+
+  @override
+  String get seatMine => 'Mon invité';
+
+  @override
+  String get seatTaken => 'Prise';
+
+  @override
+  String seatLabel(String seat) {
+    return 'Place $seat';
+  }
+
+  @override
+  String get seatTakenBody => 'Cette place est prise.';
+
+  @override
+  String get seatChooseGuest => 'Qui s\'assoit ici ?';
+
+  @override
+  String get seatEmpty => 'Libérer la place';
+
+  @override
+  String get seatSeated => 'Invité placé.';
+
+  @override
+  String get seatEmptied => 'Place libérée.';
+
+  @override
+  String seatSeatedAt(String name, String seat) {
+    return '$name est placé en $seat.';
+  }
+
+  @override
+  String get seatNotSeated => 'Non placé';
+
+  @override
+  String get seatAction => 'Placer…';
+
+  @override
+  String get seatUnseat => 'Retirer de sa place';
+
+  @override
+  String seatTitle(String name) {
+    return 'Placer $name';
+  }
+
+  @override
+  String get seatLabelField => 'Libellé de la place';
+
+  @override
+  String get seatLabelHint =>
+      'Comme le plan l\'affiche : C12 dans une rangée, 7 · 4 à la table 7.';
+
+  @override
+  String seatUnknown(String labels) {
+    return 'Aucune place n\'a le libellé $labels.';
+  }
+
+  @override
+  String seatAmbiguous(String labels) {
+    return 'Plusieurs places répondent à $labels. Demandez à l\'entreprise de leur donner des libellés différents.';
+  }
+
+  @override
+  String seatLabelTaken(String labels) {
+    return '$labels est déjà prise.';
+  }
+
+  @override
+  String get seatOneSeat => 'Saisissez le libellé d\'une place.';
+
+  @override
+  String get seatingNoGuests =>
+      'Ajoutez d\'abord des invités, dans l\'onglet Invités.';
+
+  @override
+  String get seatingHint => 'Touchez une place pour choisir qui s\'y assoit.';
+
+  @override
+  String guestsCounter(int guests, int seated) {
+    return '$guests invités · $seated placés';
+  }
+
+  @override
+  String get guestsAdd => 'Ajouter un invité';
+
+  @override
+  String get guestsEdit => 'Modifier l\'invité';
+
+  @override
+  String get guestsPaste => 'Coller une liste';
+
+  @override
+  String get guestsSearch => 'Chercher un invité ou un groupe';
+
+  @override
+  String get guestsNone => 'Pas encore d\'invités.';
+
+  @override
+  String get guestsNoMatch => 'Aucun invité ne correspond.';
+
+  @override
+  String get guestName => 'Nom';
+
+  @override
+  String get guestGroup => 'Groupe';
+
+  @override
+  String get guestGroupHint =>
+      'Une famille ou un groupe, pour les placer ensemble.';
+
+  @override
+  String get guestTags => 'Besoins';
+
+  @override
+  String get guestAllergy => 'Allergies et régime';
+
+  @override
+  String get guestRsvp => 'Réponse';
+
+  @override
+  String get guestsPasteTitle => 'Coller une liste d\'invités';
+
+  @override
+  String get guestsPasteField => 'Noms';
+
+  @override
+  String get guestsPasteHint => 'Un nom par ligne.';
+
+  @override
+  String get guestsPasteGroup => 'Groupe pour tous (facultatif)';
+
+  @override
+  String guestsPasteCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count noms',
+      one: '1 nom',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guestsPasteAdd => 'Ajouter les invités';
+
+  @override
+  String guestsAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count invités ajoutés.',
+      one: '1 invité ajouté.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get guestRemoved => 'Invité retiré.';
+
+  @override
+  String get guestDeleteTitle => 'Retirer cet invité ?';
+
+  @override
+  String guestDeleteBody(String name) {
+    return '$name quitte la liste des invités et sa place est libérée.';
+  }
+
+  @override
+  String get tagChild => 'Enfant';
+
+  @override
+  String get tagVegetarian => 'Végétarien';
+
+  @override
+  String get tagVegan => 'Végan';
+
+  @override
+  String get tagAccessibleSeat => 'Place accessible';
+
+  @override
+  String get tagHighChair => 'Chaise haute';
+
+  @override
+  String get rsvpPending => 'Sans réponse';
+
+  @override
+  String get rsvpYes => 'Présent';
+
+  @override
+  String get rsvpNo => 'Absent';
+
+  @override
+  String get homeWelcome => 'Bienvenue !';
+
+  @override
+  String homeWelcomeTo(String workspace) {
+    return 'Bienvenue chez $workspace !';
+  }
+
+  @override
+  String get homeChoose => 'Choisissez par où commencer.';
+
+  @override
+  String get homeOpenChats => 'Ouvrir les conversations';
+
+  @override
+  String get homeGroupChat => 'Conversation de groupe';
+
+  @override
+  String get homeJoinChat => 'Rejoindre une conversation';
+
+  @override
+  String get homeChatId => 'ID de la conversation (facultatif)';
+
+  @override
+  String get homeChatIdHint =>
+      'ex. 550e8400-e29b-41d4-a716-446655440000 (laissez vide pour en créer une)';
+
+  @override
+  String get homeOtherUserId =>
+      'ID de l\'autre utilisateur (sans ID de conversation)';
+
+  @override
+  String get homeOtherUserIdHint => 'ex. 1, 2, 3…';
+
+  @override
+  String get homeOtherUserType => 'Type de l\'autre utilisateur';
+
+  @override
+  String get homeOtherUserTypeHint => 'ex. admin, user';
+
+  @override
+  String get homeJoin => 'Rejoindre';
+
+  @override
+  String get homeProfile => 'Profil';
+
+  @override
+  String get homeSignOut => 'Se déconnecter';
+
+  @override
+  String homeSignOutError(String error) {
+    return 'Impossible de se déconnecter : $error';
+  }
+}

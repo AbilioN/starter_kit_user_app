@@ -1,0 +1,11 @@
+# flutter gen-l10n: UI copy in lib/l10n/app_<locale>.arb, English is the
+# template. The generated classes are written next to the ARB files (not into
+# the deprecated synthetic `flutter_gen` package) so `flutter analyze` works on
+# a fresh clone.
+arb-dir: lib/l10n
+template-arb-file: app_en.arb
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+output-dir: lib/l10n/generated
+synthetic-package: false
+nullable-getter: false

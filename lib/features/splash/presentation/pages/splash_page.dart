@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../../core/di/injection.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/services/token_service.dart';
 import '../../../../core/services/tenant_service.dart';
 import '../../../../core/services/tenant_theme_service.dart';
 import '../../../../core/routes/app_router.dart';
+import '../../../account/presentation/bloc/session_bloc.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -19,11 +22,26 @@ class _SplashPageState extends State<SplashPage> {
     _checkAuthStatus();
   }
 
+  /// Where a launch lands: the platform account when it has a session, else
+  /// a legacy workspace session, else the entry screen.
   Future<void> _checkAuthStatus() async {
-    // Aguarda um pouco para mostrar a splash
-    await Future.delayed(const Duration(seconds: 2));
-    
+    final session = context.read<SessionBloc>();
+    // The splash stays up a moment either way, as it always has.
+    final minimum = Future<void>.delayed(const Duration(seconds: 2));
+
+    if (session.state.status == SessionStatus.unknown) {
+      session.add(const SessionStarted());
+    }
+    final settled = session.state.status != SessionStatus.unknown
+        ? session.state
+        : await session.stream.firstWhere((s) => s.status != SessionStatus.unknown);
+    await minimum;
     if (!mounted) return;
+
+    if (settled.isSignedIn) {
+      Navigator.of(context).pushReplacementNamed(AppRouter.hub);
+      return;
+    }
 
     try {
       final tokenService = getIt<TokenService>();
@@ -41,12 +59,11 @@ class _SplashPageState extends State<SplashPage> {
       if (hasToken && hasTenant) {
         AppRouter.navigateToHome(context);
       } else {
-        AppRouter.navigateToLogin(context);
+        Navigator.of(context).pushReplacementNamed(AppRouter.welcome);
       }
     } catch (e) {
-      // Em caso de erro, vai para login
       if (!mounted) return;
-      AppRouter.navigateToLogin(context);
+      Navigator.of(context).pushReplacementNamed(AppRouter.welcome);
     }
   }
 
@@ -64,7 +81,7 @@ class _SplashPageState extends State<SplashPage> {
             _SplashMark(),
             const SizedBox(height: 24),
             Text(
-              getIt<TenantThemeService>().theme.value?.name ?? 'Starter Kit',
+              getIt<TenantThemeService>().theme.value?.name ?? context.l10n.appTitle,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 32,

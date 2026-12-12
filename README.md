@@ -1,6 +1,39 @@
 # Starter Kit — user app
 
-A new Flutter project.
+The end-user app: the customer portal (a platform account, the business
+directory, "my businesses", and inside a business its events with Plan /
+Guests / Seating — root `docs/29` §6), plus the original workspace login and
+chat, still reachable from the entry screen ("Sign in to a workspace").
+
+## Backends and `--dart-define`s
+
+| Define | Default | What it is |
+|---|---|---|
+| `PLATFORM_URL` | `http://localhost:8010` | The platform API (accounts, directory, links, portal tokens). |
+| `LOOPBACK_HOST` | empty | Replaces `localhost` / `127.0.0.1` in every URL the app uses — the platform's and the `api_base_url` / logo URLs the platform hands out. **Android emulator: `10.0.2.2`**, because `localhost` there is the emulator itself. A physical device: the computer's LAN address. |
+| `PORTAL_TENANT_QUERY` | `true` in debug/profile, `false` in release | Appends `?tenant=<subdomain>` to every CRM portal call, for a local CRM that cannot tell tenants apart by host. |
+
+```bash
+flutter run                                              # desktop / iOS simulator / web
+flutter run --dart-define=LOOPBACK_HOST=10.0.2.2        # Android emulator
+flutter run --dart-define=PLATFORM_URL=https://platform.example.com --dart-define=PORTAL_TENANT_QUERY=false
+```
+
+The legacy workspace login still uses `ApiConfig` (`http://localhost:8006/api`).
+
+## Localization
+
+UI copy lives in `lib/l10n/app_{en,pt,es,fr}.arb` (generated into
+`lib/l10n/generated/` by `flutter gen-l10n`, which also runs on `flutter pub
+get`). The language follows the account's `locale`, or the device until
+there is one.
+
+## Tests
+
+```bash
+flutter test                                             # unit + widget tests, no network
+E2E_LIVE=1 flutter test test/live          # against the live stack: CRM `e2e` tenant, platform, Mailpit
+```
 
 ## Getting Started
 

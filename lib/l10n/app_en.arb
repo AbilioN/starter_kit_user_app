@@ -1,0 +1,398 @@
+{
+  "@@locale": "en",
+  "appTitle": "Starter Kit",
+  "commonCancel": "Cancel",
+  "commonSave": "Save",
+  "commonSaved": "Saved.",
+  "commonRetry": "Retry",
+  "commonClose": "Close",
+  "commonDelete": "Delete",
+  "commonEdit": "Edit",
+  "commonBack": "Back",
+  "pageNotFound": "Page not found",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "errorNetwork": "Could not reach the server. Check your connection and try again.",
+  "errorSessionEnded": "Your session ended. Please sign in again.",
+  "errorInvalidCredentials": "Wrong e-mail or password.",
+  "errorEmailTaken": "An account with this e-mail already exists.",
+  "errorInvalidCode": "That code is not right, or it has expired.",
+  "errorEmailNotVerified": "Verify your e-mail first.",
+  "errorNotAClient": "This business has not opened its portal to you.",
+  "errorInvitationExpired": "This invitation has expired. Ask the business for a new one.",
+  "errorInvitationUsed": "This invitation was already accepted by another account.",
+  "errorContactLinked": "This invitation belongs to someone already linked to another account.",
+  "errorAccountLinked": "Your account is already linked to another contact at this business.",
+  "errorNotFound": "Not found.",
+  "errorInvitationNotFound": "This invitation does not exist. Check the code and try again.",
+  "errorBusinessNotFound": "This business is not in the directory.",
+  "errorTooManyRequests": "Too many attempts. Wait a moment and try again.",
+  "errorReleased": "This event was released: it can be read, not changed.",
+  "errorNotAdaptable": "This space cannot be rearranged.",
+  "errorSeatTaken": "That seat is already taken.",
+  "errorTooManyGuests": "At most {max} names at a time.",
+  "@errorTooManyGuests": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errorInvalidMessage": "Write a message of up to 2000 characters.",
+  "fieldName": "Name",
+  "fieldEmail": "E-mail",
+  "fieldPassword": "Password",
+  "fieldNewPassword": "New password",
+  "fieldCode": "Code",
+  "validationRequired": "Required",
+  "validationEmail": "Enter a valid e-mail address.",
+  "validationPasswordMin": "At least 8 characters.",
+  "validationCode": "Enter the 6-digit code.",
+  "signInTitle": "Sign in",
+  "signInSubtitle": "One account for every business you work with.",
+  "signInButton": "Sign in",
+  "signInForgot": "Forgot password?",
+  "signInCreateAccount": "No account yet? Create one",
+  "signInWorkspace": "Sign in to a workspace",
+  "signInWorkspaceHint": "If a company gave you a workspace name and a password.",
+  "signInBrowse": "Browse businesses",
+  "signInInvitation": "I have an invitation",
+  "createAccountTitle": "Create an account",
+  "createAccountButton": "Create account",
+  "createAccountHaveOne": "Already have an account? Sign in",
+  "verifyTitle": "Verify your e-mail",
+  "verifyBody": "Enter the 6-digit code we sent to {email}.",
+  "@verifyBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyButton": "Verify",
+  "verifyResend": "Send a new code",
+  "verifyResent": "If this address has an account, a new code is on its way.",
+  "verifyLater": "Later",
+  "verifyDone": "E-mail verified.",
+  "forgotTitle": "Forgot password",
+  "forgotBody": "Enter your e-mail and we will send you a code to choose a new password.",
+  "forgotSend": "Send code",
+  "resetTitle": "Choose a new password",
+  "resetBody": "Enter the code we sent to {email} and your new password.",
+  "@resetBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "resetButton": "Set password",
+  "resetDone": "Password changed. Sign in with the new one.",
+  "navDirectory": "Directory",
+  "navMyBusinesses": "My businesses",
+  "navAccount": "Account",
+  "directoryTitle": "Businesses",
+  "directorySearch": "Search by name or city",
+  "directoryAllKinds": "All",
+  "directoryEmpty": "No business matches.",
+  "kindWeddings": "Weddings",
+  "kindCorporateEvents": "Corporate events",
+  "kindConcerts": "Concerts",
+  "kindVenues": "Venues",
+  "kindOther": "Other",
+  "businessSendMessage": "Send a message",
+  "businessMessageField": "Message",
+  "businessMessageHint": "What are you planning? Dates, number of guests…",
+  "businessPhoneField": "Phone (optional)",
+  "businessSend": "Send",
+  "businessSent": "Message sent. The business will get back to you.",
+  "businessVerifyFirst": "Verify your e-mail to send a message.",
+  "businessVerifyNow": "Verify now",
+  "businessSignInToMessage": "Sign in to send this business a message.",
+  "businessOpen": "Open",
+  "myBusinessesTitle": "My businesses",
+  "myBusinessesEmpty": "You are not linked to any business yet. Find one in the directory, or accept an invitation.",
+  "levelInterested": "Request sent",
+  "levelClient": "Client",
+  "levelEnded": "Access ended",
+  "levelUnknown": "Pending",
+  "invitationTitle": "I have an invitation",
+  "invitationPasteHint": "Paste the code from the invitation e-mail.",
+  "invitationField": "Invitation code",
+  "invitationFind": "Find the invitation",
+  "invitationFrom": "{business} invited you",
+  "@invitationFrom": {
+    "placeholders": {
+      "business": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationSentTo": "Sent to {email}",
+  "@invitationSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "invitationAccept": "Accept",
+  "invitationAccepted": "Invitation accepted.",
+  "invitationExpired": "This invitation has expired.",
+  "invitationAlreadyAccepted": "This invitation was already accepted.",
+  "invitationSignInFirst": "Sign in or create an account to accept it.",
+  "accountTitle": "Account",
+  "accountVerified": "E-mail verified",
+  "accountNotVerified": "E-mail not verified",
+  "accountVerify": "Verify e-mail",
+  "accountLanguage": "Language",
+  "accountSignOut": "Sign out",
+  "portalEventsEmpty": "No events yet.",
+  "eventsTitle": "Events",
+  "eventUntitled": "Untitled event",
+  "eventStateHeld": "Held",
+  "eventStateConfirmed": "Confirmed",
+  "eventStateReleased": "Released",
+  "eventHeldUntil": "Held until {date}",
+  "@eventHeldUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "eventSeatedOf": "{seated}/{guests} seated",
+  "@eventSeatedOf": {
+    "placeholders": {
+      "seated": {
+        "type": "int"
+      },
+      "guests": {
+        "type": "int"
+      }
+    }
+  },
+  "eventCapacity": "{count, plural, =1{1 seat} other{{count} seats}}",
+  "@eventCapacity": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "eventTabPlan": "Plan",
+  "eventTabGuests": "Guests",
+  "eventTabSeating": "Seating",
+  "eventNoPlan": "This event has no floor plan.",
+  "eventReadOnly": "This event can be read, not changed.",
+  "planEditHint": "Tap a piece of furniture to select it, then drag it to move it.",
+  "planAdd": "Add furniture",
+  "planRotateLeft": "Rotate left",
+  "planRotateRight": "Rotate right",
+  "planRemove": "Remove",
+  "planSave": "Save plan",
+  "planDiscard": "Discard changes",
+  "planSaved": "Plan saved.",
+  "planUnsaved": "Unsaved changes",
+  "planPaletteEmpty": "This business has no furniture to add.",
+  "planSoldSeat": "This change removes sold seats ({seats}). Ask the business to move those sales first.",
+  "@planSoldSeat": {
+    "placeholders": {
+      "seats": {
+        "type": "String"
+      }
+    }
+  },
+  "planUnseatTitle": "Guests lose their seats",
+  "planUnseatBody": "{count, plural, =1{One guest sits on a seat this change removes.} other{{count} guests sit on seats this change removes.}}",
+  "@planUnseatBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planUnseatKeep": "Keep editing",
+  "planUnseatConfirm": "Save and unseat them",
+  "planUnseatKept": "Not saved: no guest was unseated.",
+  "planConflictTitle": "The plan changed",
+  "planConflictBody": "Someone saved this plan while you were editing. Reload to see their version; your changes here will be lost.",
+  "planConflictBodyBy": "{name} saved this plan while you were editing. Reload to see their version; your changes here will be lost.",
+  "@planConflictBodyBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "planReload": "Reload",
+  "categoryTable": "Tables",
+  "categoryRow": "Rows",
+  "categorySeating": "Seating",
+  "categoryShape": "Shapes",
+  "categoryStructure": "Structure",
+  "categoryZone": "Zones",
+  "categoryService": "Service",
+  "categoryDecor": "Decor",
+  "categoryMarker": "Markers",
+  "categoryAnnotation": "Notes",
+  "categoryOther": "Other",
+  "seatFree": "Free",
+  "seatMine": "My guest",
+  "seatTaken": "Taken",
+  "seatLabel": "Seat {seat}",
+  "@seatLabel": {
+    "placeholders": {
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "seatTakenBody": "This seat is taken.",
+  "seatChooseGuest": "Who sits here?",
+  "seatEmpty": "Empty the seat",
+  "seatSeated": "Guest seated.",
+  "seatEmptied": "Seat emptied.",
+  "seatSeatedAt": "{name} sits at {seat}.",
+  "@seatSeatedAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "seat": {
+        "type": "String"
+      }
+    }
+  },
+  "seatNotSeated": "Not seated",
+  "seatAction": "Seat…",
+  "seatUnseat": "Unseat",
+  "seatTitle": "Seat {name}",
+  "@seatTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "seatLabelField": "Seat label",
+  "seatLabelHint": "As the plan prints it: C12 in a row, 7 · 4 at table 7.",
+  "seatUnknown": "No seat is labelled {labels}.",
+  "@seatUnknown": {
+    "placeholders": {
+      "labels": {
+        "type": "String"
+      }
+    }
+  },
+  "seatAmbiguous": "Several seats answer to {labels}. Ask the business to label them differently.",
+  "@seatAmbiguous": {
+    "placeholders": {
+      "labels": {
+        "type": "String"
+      }
+    }
+  },
+  "seatLabelTaken": "{labels} is taken.",
+  "@seatLabelTaken": {
+    "placeholders": {
+      "labels": {
+        "type": "String"
+      }
+    }
+  },
+  "seatOneSeat": "Type the label of one seat.",
+  "seatingNoGuests": "Add guests first, in the Guests tab.",
+  "seatingHint": "Tap a seat to choose who sits there.",
+  "guestsCounter": "{guests} guests · {seated} seated",
+  "@guestsCounter": {
+    "placeholders": {
+      "guests": {
+        "type": "int"
+      },
+      "seated": {
+        "type": "int"
+      }
+    }
+  },
+  "guestsAdd": "Add guest",
+  "guestsEdit": "Edit guest",
+  "guestsPaste": "Paste a list",
+  "guestsSearch": "Search a guest or a group",
+  "guestsNone": "No guests yet.",
+  "guestsNoMatch": "No guest matches.",
+  "guestName": "Name",
+  "guestGroup": "Group",
+  "guestGroupHint": "A family or a party, to seat them together.",
+  "guestTags": "Needs",
+  "guestAllergy": "Allergies and diet",
+  "guestRsvp": "Reply",
+  "guestsPasteTitle": "Paste a guest list",
+  "guestsPasteField": "Names",
+  "guestsPasteHint": "One name per line.",
+  "guestsPasteGroup": "Group for all of them (optional)",
+  "guestsPasteCount": "{count, plural, =1{1 name} other{{count} names}}",
+  "@guestsPasteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guestsPasteAdd": "Add guests",
+  "guestsAdded": "{count, plural, =1{1 guest added.} other{{count} guests added.}}",
+  "@guestsAdded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "guestRemoved": "Guest removed.",
+  "guestDeleteTitle": "Remove this guest?",
+  "guestDeleteBody": "{name} leaves the guest list, and their seat is freed.",
+  "@guestDeleteBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tagChild": "Child",
+  "tagVegetarian": "Vegetarian",
+  "tagVegan": "Vegan",
+  "tagAccessibleSeat": "Accessible seat",
+  "tagHighChair": "High chair",
+  "rsvpPending": "Awaiting reply",
+  "rsvpYes": "Attending",
+  "rsvpNo": "Not attending",
+  "homeWelcome": "Welcome!",
+  "homeWelcomeTo": "Welcome to {workspace}!",
+  "@homeWelcomeTo": {
+    "placeholders": {
+      "workspace": {
+        "type": "String"
+      }
+    }
+  },
+  "homeChoose": "Choose where to start.",
+  "homeOpenChats": "Open chats",
+  "homeGroupChat": "Group chat",
+  "homeJoinChat": "Join a chat",
+  "homeChatId": "Chat ID (optional)",
+  "homeChatIdHint": "e.g. 550e8400-e29b-41d4-a716-446655440000 (leave empty to start a new one)",
+  "homeOtherUserId": "Other user's ID (when there is no chat ID)",
+  "homeOtherUserIdHint": "e.g. 1, 2, 3…",
+  "homeOtherUserType": "Other user's type",
+  "homeOtherUserTypeHint": "e.g. admin, user",
+  "homeJoin": "Join",
+  "homeProfile": "Profile",
+  "homeSignOut": "Sign out",
+  "homeSignOutError": "Could not sign out: {error}",
+  "@homeSignOutError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
+}

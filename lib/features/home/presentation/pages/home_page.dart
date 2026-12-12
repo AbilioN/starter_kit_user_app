@@ -1,32 +1,35 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/di/injection.dart';
+import '../../../../core/l10n/l10n.dart';
 import '../../../../core/services/tenant_theme_service.dart';
 import '../../../../core/routes/app_router.dart';
 import '../../../../core/services/token_service.dart';
-import '../../../../core/di/injection.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final workspace = _workspaceName();
     return Scaffold(
       appBar: AppBar(
         // The workspace's own name, like the web panel puts it in the document
         // title. Falls back to the product name for a tenant with no branding.
-        title: Text(getIt<TenantThemeService>().theme.value?.name ?? 'Starter Kit'),
+        title: Text(getIt<TenantThemeService>().theme.value?.name ?? l10n.appTitle),
         backgroundColor: Theme.of(context).primaryColor,
         foregroundColor: Colors.white,
         actions: [
           IconButton(
             icon: const Icon(Icons.person_outline),
             onPressed: () => AppRouter.navigateToProfile(context),
-            tooltip: 'Profile',
+            tooltip: l10n.homeProfile,
           ),
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () => _logout(context),
+            tooltip: l10n.homeSignOut,
           ),
         ],
       ),
@@ -38,7 +41,7 @@ class HomePage extends StatelessWidget {
             _BrandMark(size: 80),
             const SizedBox(height: 16),
             Text(
-              'Bem-vindo${_workspaceName() == null ? '' : ' à ' + _workspaceName()!}!',
+              workspace == null ? l10n.homeWelcome : l10n.homeWelcomeTo(workspace),
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 24,
@@ -46,9 +49,9 @@ class HomePage extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Escolha por onde começar.',
-              style: TextStyle(
+            Text(
+              l10n.homeChoose,
+              style: const TextStyle(
                 fontSize: 16,
                 color: Colors.grey,
               ),
@@ -59,7 +62,7 @@ class HomePage extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () => _openChats(context),
                 icon: const Icon(Icons.chat_bubble_outline),
-                label: const Text('Abrir Chats'),
+                label: Text(l10n.homeOpenChats),
                 style: ElevatedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
@@ -74,7 +77,7 @@ class HomePage extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: () => _openChatWithCustomChannel(context),
                 icon: const Icon(Icons.group),
-                label: const Text('Chat em Grupo'),
+                label: Text(l10n.homeGroupChat),
                 style: OutlinedButton.styleFrom(
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(
@@ -104,35 +107,36 @@ class HomePage extends StatelessWidget {
     final otherUserIdController = TextEditingController();
     final otherUserTypeController = TextEditingController(text: 'admin');
 
+    final l10n = context.l10n;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Entrar no Chat'),
+        title: Text(l10n.homeJoinChat),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: chatIdController,
-              decoration: const InputDecoration(
-                labelText: 'Chat ID (opcional)',
-                hintText: 'ex: 550e8400-e29b-41d4-a716-446655440000 (deixe vazio para criar novo)',
+              decoration: InputDecoration(
+                labelText: l10n.homeChatId,
+                hintText: l10n.homeChatIdHint,
               ),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: otherUserIdController,
-              decoration: const InputDecoration(
-                labelText: 'ID do Outro Usuário (se não tiver Chat ID)',
-                hintText: 'ex: 1, 2, 3...',
+              decoration: InputDecoration(
+                labelText: l10n.homeOtherUserId,
+                hintText: l10n.homeOtherUserIdHint,
               ),
               keyboardType: TextInputType.number,
             ),
             const SizedBox(height: 16),
             TextField(
               controller: otherUserTypeController,
-              decoration: const InputDecoration(
-                labelText: 'Tipo do Outro Usuário',
-                hintText: 'ex: admin, user',
+              decoration: InputDecoration(
+                labelText: l10n.homeOtherUserType,
+                hintText: l10n.homeOtherUserTypeHint,
               ),
             ),
           ],
@@ -140,7 +144,7 @@ class HomePage extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Cancelar'),
+            child: Text(l10n.commonCancel),
           ),
           ElevatedButton(
             onPressed: () {
@@ -159,7 +163,7 @@ class HomePage extends StatelessWidget {
                 );
               }
             },
-            child: const Text('Entrar'),
+            child: Text(l10n.homeJoin),
           ),
         ],
       ),
@@ -171,13 +175,15 @@ class HomePage extends StatelessWidget {
       final tokenService = getIt<TokenService>();
       await tokenService.clearToken();
       
+      // Back to the entry screen, where the platform account and the
+      // workspace login both start.
       if (context.mounted) {
-        AppRouter.navigateToLogin(context);
+        AppRouter.backToEntry(context);
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erro ao fazer logout: $e')),
+          SnackBar(content: Text(context.l10n.homeSignOutError('$e'))),
         );
       }
     }
